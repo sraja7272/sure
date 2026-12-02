@@ -5,5 +5,5 @@
     <%# OmniAuth only accepts a POST, so the no-JavaScript fallback has to submit this form rather than link to it. %>
     <noscript><button type="submit"><%= t("sessions.mobile_sso_start.continue") %></button></noscript>
   </form>
-  <script>document.getElementById('sso_form').submit();</script>
+  <script nonce="<%= content_security_policy_nonce %>">document.getElementById('sso_form').submit();</script>
 </body></html>
