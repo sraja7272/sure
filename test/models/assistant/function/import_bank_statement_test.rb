@@ -22,6 +22,7 @@ class Assistant::Function::ImportBankStatementTest < ActiveSupport::TestCase
   end
 
   test "charges the chat user for the statement extraction" do
+    use_ai_routes
     import = imports(:pdf)
     import.update!(document_type: "bank_statement")
     PdfImport.any_instance.stubs(:pdf_file_content).returns("fake-pdf")

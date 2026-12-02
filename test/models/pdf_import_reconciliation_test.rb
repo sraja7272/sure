@@ -147,6 +147,7 @@ class PdfImportReconciliationTest < ActiveSupport::TestCase
   end
 
   test "AI processing and extraction are charged to the uploader" do
+    use_ai_routes
     uploader = users(:family_member)
     @import.update!(user: uploader)
     @import.stubs(:pdf_file_content).returns("fake-pdf")

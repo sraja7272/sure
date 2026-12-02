@@ -5,7 +5,11 @@
 module Family::OwnerBatchable
   private
     def transactions_by_owner
-      groups = scope.includes(entry: :account).group_by { |transaction| transaction.entry.account.owner_id }
+      # Preloaded rather than `scope.includes`, so a scope that is already a
+      # list of records (as a test may stub it) groups the same way.
+      transactions = scope.to_a
+      ActiveRecord::Associations::Preloader.new(records: transactions, associations: { entry: :account }).call
+      groups = transactions.group_by { |transaction| transaction.entry.account.owner_id }
       owners = User.where(id: groups.keys.compact).index_by(&:id)
       groups.transform_keys { |owner_id| owners[owner_id] }
     end

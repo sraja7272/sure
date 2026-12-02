@@ -615,7 +615,8 @@ class OidcAccountsControllerTest < ActionController::TestCase
     session[:pending_invitation_token] = linked.token
     session[:pending_oidc_auth] = {
       "provider" => "openid_connect", "uid" => "invite-link-uid-1",
-      "email" => first.email.upcase, "first_name" => "In", "last_name" => "Vitee"
+      "email" => first.email.upcase, "first_name" => "In", "last_name" => "Vitee",
+      "issuer" => "https://test.example.com"
     }
 
     post :create_user
@@ -634,7 +635,8 @@ class OidcAccountsControllerTest < ActionController::TestCase
     session[:pending_invitation_token] = invitation.token
     session[:pending_oidc_auth] = {
       "provider" => "openid_connect", "uid" => "invite-link-uid-2",
-      "email" => "someone-else@example.com", "first_name" => "Some", "last_name" => "One"
+      "email" => "someone-else@example.com", "first_name" => "Some", "last_name" => "One",
+      "issuer" => "https://test.example.com"
     }
 
     assert_difference "Family.count", +1 do
