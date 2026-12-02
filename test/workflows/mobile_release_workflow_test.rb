@@ -53,10 +53,20 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
       v2026.02.1 v2026.2.29 v2026.4.31 v2026.13.1 vgarbage].each do |ref|
       assert_not eligible?("push", "refs/tags/#{ref}"), ref
     end
-    assert_not eligible?("push", "refs/heads/main")
+    assert eligible?("push", "refs/heads/main")
+    assert_not eligible?("push", "refs/heads/feature")
     job = workflow("ios-testflight").fetch("jobs").fetch("build-and-upload")
     assert_includes job.fetch("needs"), "validate-release"
     assert_equal "needs.validate-release.outputs.eligible == 'true'", job.fetch("if")
+  end
+
+  test "TestFlight builds from a merge to main take the day's calendar version" do
+    result = execute("ios-testflight", "build-and-upload", "Resolve app version",
+      "GITHUB_EVENT_NAME" => "push", "GITHUB_REF" => "refs/heads/main", "GITHUB_REF_TYPE" => "branch",
+      "GITHUB_REF_NAME" => "main", "APP_VERSION_INPUT" => "")
+    version = result[:metadata].chomp
+    assert_match(/\A2\d{3}\.[1-9]\d?\.[1-9]\d?\z/, version)
+    assert_includes result[:output], "ios_version=#{version}\n"
   end
 
   test "TestFlight preserves explicit mobile callers and non-push events" do
@@ -172,7 +182,8 @@ class MobileReleaseWorkflowTest < ActiveSupport::TestCase
 
     def resolve(file, job, ref:, selected: "")
       execute(file, job, "Resolve app version", "GITHUB_REF_TYPE" => ref == "main" ? "branch" : "tag",
-        "GITHUB_REF_NAME" => ref, "APP_VERSION_INPUT" => selected)
+        "GITHUB_REF_NAME" => ref, "APP_VERSION_INPUT" => selected,
+        "GITHUB_EVENT_NAME" => "workflow_dispatch", "GITHUB_REF" => ref == "main" ? "refs/heads/main" : "refs/tags/#{ref}")
     end
 
     def eligible?(event, ref, selected = "")
