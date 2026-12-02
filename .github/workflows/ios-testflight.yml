@@ -18,6 +18,8 @@ on:
         required: false
         type: string
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -38,6 +40,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Every merge to main uploads a build.
+            if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+              echo "eligible=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             # Mobile-only callers pass their selected version explicitly.
             if [[ "$GITHUB_REF" == refs/tags/mobile-v* && -n "$APP_VERSION_INPUT" ]]; then
               echo "eligible=true" >> "$GITHUB_OUTPUT"
@@ -80,6 +87,11 @@ jobs:
             version="${APP_VERSION_INPUT#v}"
           elif [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]]; then
             version="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            # pubspec.yaml holds a 0.0.0-dev placeholder, so a main build takes
+            # the release tags' calendar version for the day it was built.
+            read -r year month day < <(date -u "+%Y %m %d")
+            version="${year}.$((10#$month)).$((10#$day))"
           else
             version="$(sed -n 's/^version: *//p' mobile/pubspec.yaml)"
             version="${version%%+*}"
