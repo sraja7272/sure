@@ -67,7 +67,7 @@ jobs:
     needs: [validate-release]
     if: needs.validate-release.outputs.eligible == 'true'
     name: Build signed IPA and upload to TestFlight
-    runs-on: macos-26
+    runs-on: macos-latest # the macos-26 image; the macos-26 label never got a runner here
     timeout-minutes: 120
 
     steps:
