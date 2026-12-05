@@ -18,6 +18,8 @@ on:
         required: false
         type: string
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -38,6 +40,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Every merge to main uploads a build.
+            if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+              echo "eligible=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             # Mobile-only callers pass their selected version explicitly.
             if [[ "$GITHUB_REF" == refs/tags/mobile-v* && -n "$APP_VERSION_INPUT" ]]; then
               echo "eligible=true" >> "$GITHUB_OUTPUT"
@@ -60,7 +67,8 @@ jobs:
     needs: [validate-release]
     if: needs.validate-release.outputs.eligible == 'true'
     name: Build signed IPA and upload to TestFlight
-    runs-on: macos-26
+    # GitHub's Xcode 27 image. Apple requires the iOS 27 SDK for uploads from April 2027.
+    runs-on: xcode-27
     timeout-minutes: 120
 
     steps:
@@ -80,6 +88,11 @@ jobs:
             version="${APP_VERSION_INPUT#v}"
           elif [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" == v* ]]; then
             version="${GITHUB_REF_NAME#v}"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            # pubspec.yaml holds a 0.0.0-dev placeholder, so a main build takes
+            # the release tags' calendar version for the day it was built.
+            read -r year month day < <(date -u "+%Y %m %d")
+            version="${year}.$((10#$month)).$((10#$day))"
           else
             version="$(sed -n 's/^version: *//p' mobile/pubspec.yaml)"
             version="${version%%+*}"
@@ -139,11 +152,17 @@ jobs:
         run: |
           echo "Skipping TestFlight upload because required credentials are not configured."
 
-      - name: Select Xcode 26
+      - name: Select Xcode 27
         if: ${{ steps.check_prereqs.outputs.enabled == 'true' }}
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_26.4.app/Contents/Developer
+          xcode_app="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi -e beta -e rc | sort -V | tail -n 1 || true)"
+          if [ -z "$xcode_app" ]; then
+            echo "::error::No Xcode 27 found in /Applications"
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
