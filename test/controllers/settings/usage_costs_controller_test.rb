@@ -71,6 +71,15 @@ class Settings::UsageCostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a feature with only unpriced requests reads as unpriced" do
+    ai_usage(@member, cost: nil, operation: "chat")
+    sign_in @member
+
+    get settings_usage_costs_path(month: "2026-10")
+
+    assert_equal [ "$0.4321", I18n.t("usage_costs.unpriced") ], column_cells(I18n.t("settings.usage_costs.show.cost")).first(2).map { |cell| cell.text.strip }
+  end
+
   test "choosing a month loads it without a submit button" do
     sign_in @member
 

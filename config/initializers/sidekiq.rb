@@ -89,6 +89,13 @@ Sidekiq.configure_server do |config|
     Rails.logger.error("[MarketDataScheduler] Failed to initialize: #{e.message}")
     MarketDataScheduler.capture_sync_failure(e, source: "Sidekiq startup")
   end
+
+  # The first pull after an upgrade doesn't wait for the daily schedule.
+  config.on(:startup) do
+    RefreshBedrockPricesJob.perform_later if BedrockModelPrice.pulled_at.nil?
+  rescue => e
+    Rails.logger.error("[RefreshBedrockPricesJob] Failed to enqueue the first pull: #{e.message}")
+  end
 end
 
 Sidekiq.configure_client do |config|

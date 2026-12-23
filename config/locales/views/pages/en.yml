@@ -42,6 +42,12 @@ en:
       subtitle: "Here's what's happening with your finances"
       new: "New"
       sections_aria_label: "Dashboard sections"
+      bedrock_price_alert:
+        title: "AI prices weren't updated today"
+        last_pull: "Last updated %{time}. New AI costs use the last saved prices until the next update."
+        never_pulled: "Prices have never been updated, so AI costs may show as unpriced."
+        view_costs: "View usage costs"
+        dismiss: "Close alert"
       toggle_section: "Toggle section visibility"
       customize:
         start: "Customize"

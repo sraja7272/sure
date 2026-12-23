@@ -37,10 +37,10 @@
               <% end %>
             <% end %>
             <% table.with_column(t(".ai_requests"), numeric: true) { |row| render "shared/usage_cost_requests", requests: row.ai_requests, unpriced: row.ai_unpriced_requests } %>
-            <% table.with_column(t(".ai_cost"), numeric: true, class: "privacy-sensitive") { |row| format_usage_cost(row.ai_cost, precision: 4) } %>
+            <% table.with_column(t(".ai_cost"), numeric: true, class: "privacy-sensitive") { |row| format_ai_cost(row) } %>
             <% table.with_column(t(".plaid_items"), numeric: true) { |row| number_with_delimiter(row.plaid_items).to_s } %>
             <% table.with_column(t(".plaid_cost"), numeric: true, class: "privacy-sensitive") { |row| format_usage_cost(row.plaid_cost) } %>
-            <% table.with_column(t(".total"), numeric: true, class: "privacy-sensitive") { |row| format_usage_cost(row.total) } %>
+            <% table.with_column(t(".total"), numeric: true, class: "privacy-sensitive") { |row| format_total_cost(row) } %>
           <% end %>
         <% end %>
       <% end %>

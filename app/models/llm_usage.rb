@@ -84,6 +84,7 @@ class LlmUsage < ApplicationRecord
 
   # Find pricing for a model, with prefix matching support
   def self.find_pricing(provider, model)
+    return BedrockModelPrice.pricing_for(model) if provider == "bedrock"
     return nil unless PRICING.key?(provider)
 
     model = model.delete_prefix("#{provider}/")
@@ -137,6 +138,8 @@ class LlmUsage < ApplicationRecord
         return provider_name if model.start_with?(model_prefix)
       end
     end
+
+    return "bedrock" if BedrockModelPrice.exists?(region: BedrockModelPrice::REGION, model: model)
 
     # Default to "openai" if no pricing found (for custom/self-hosted models)
     "openai"

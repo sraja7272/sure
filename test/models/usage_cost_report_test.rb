@@ -279,6 +279,39 @@ class UsageCostReportTest < ActiveSupport::TestCase
     assert_equal [ "The Dylan Family", "Mary-Jane Dylan" ], row[1, 2]
   end
 
+  test "AI cost is unpriced only when every request is" do
+    ai_usage(@member, cost: nil)
+    assert report.lines.sole.ai_unpriced?
+    assert report.grand_total.ai_unpriced?
+    assert report.ai_cost_by_operation.sole.ai_unpriced?
+    assert report.lines.sole.total_unpriced?
+
+    plaid_usage(@member, products: %w[transactions])
+    assert report.lines.sole.ai_unpriced?
+    assert_not report.lines.sole.total_unpriced?
+
+    ai_usage(@member, cost: "0.05")
+    assert_not report.lines.sole.ai_unpriced?
+  end
+
+  test "someone without AI requests isn't unpriced" do
+    plaid_usage(@member, products: %w[transactions])
+
+    assert_not report.lines.sole.ai_unpriced?
+    assert_not UsageCostReport::Totals.sum([]).ai_unpriced?
+  end
+
+  test "to_csv leaves an unpriced AI cost empty, and the total when nothing else is known" do
+    ai_usage(@member, cost: nil)
+    ai_usage(@admin, cost: nil)
+    plaid_usage(@admin, products: %w[transactions])
+
+    rows = CSV.parse(report.to_csv, headers: true).index_by { |row| row["Email"] }
+
+    assert_equal [ nil, "1", nil ], rows[@member.email].values_at("AI cost (USD)", "Unpriced AI requests", "Total (USD)")
+    assert_equal [ nil, "1", "0.3000" ], rows[@admin.email].values_at("AI cost (USD)", "Unpriced AI requests", "Total (USD)")
+  end
+
   private
     def report(**scope)
       UsageCostReport.new(month: @month, **scope)

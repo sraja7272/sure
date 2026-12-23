@@ -801,6 +801,19 @@ class User < ApplicationRecord
     end
   end
 
+  # The date of the missed Bedrock price pull to tell this user about: only super admins, and
+  # only until they close that day's alert.
+  def bedrock_price_alert_on
+    return unless super_admin?
+
+    missed_on = BedrockModelPrice.missed_pull_on
+    missed_on unless missed_on.nil? || preferences&.dig("dismissed_bedrock_price_alert") == missed_on.iso8601
+  end
+
+  def dismiss_bedrock_price_alert!(date)
+    with_locked_preferences { |prefs| prefs["dismissed_bedrock_price_alert"] = date.iso8601 }
+  end
+
   # Locked read-modify-write of the preferences JSONB: yields a copy of the
   # current preferences (re-read under a row lock) to change in place, then
   # saves it, so concurrent updates of other keys are not lost. Attributes set

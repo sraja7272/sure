@@ -38,6 +38,16 @@ class LlmUsageTest < ActiveSupport::TestCase
   end
 
 
+  test "calculate_cost uses the saved AWS price for a Bedrock model" do
+    model = "mistral.mistral-large-3-675b-instruct"
+    assert_nil LlmUsage.calculate_cost(model: model, prompt_tokens: 1000, completion_tokens: 500)
+
+    BedrockModelPrice.create!(region: BedrockModelPrice::REGION, model: model, prompt_price: "0.5", completion_price: "1.5")
+
+    assert_equal "bedrock", LlmUsage.infer_provider(model)
+    assert_equal 0.00125, LlmUsage.calculate_cost(model: model, prompt_tokens: 1000, completion_tokens: 500)
+  end
+
   test "calculate_cost uses current OpenAI pricing" do
     gpt_54 = LlmUsage.calculate_cost(model: "gpt-5.4", prompt_tokens: 1_000_000, completion_tokens: 100_000)
     assert_in_delta 7.25, gpt_54, 0.0001

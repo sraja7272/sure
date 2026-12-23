@@ -91,6 +91,22 @@ class Admin::UsageCostsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a cost with no price reads as unpriced, not as zero" do
+    sign_in @super_admin
+    get admin_usage_costs_path(month: "2026-10")
+
+    assert_equal I18n.t("usage_costs.unpriced"), last_cell_of_row(I18n.t("admin.usage_costs.show.unassigned"))
+    assert_equal "$0.4321", last_cell_of_row(I18n.t("admin.usage_costs.show.subtotal"))
+    assert_equal "$0.4321", summary_card_value(I18n.t("usage_costs.summary.ai_cost"))
+
+    LlmUsage.where(user: @member).delete_all
+    get admin_usage_costs_path(month: "2026-10")
+
+    %w[ai_cost total].each do |card|
+      assert_equal I18n.t("usage_costs.unpriced"), summary_card_value(I18n.t("usage_costs.summary.#{card}"))
+    end
+  end
+
   test "super admin downloads the month as CSV" do
     sign_in @super_admin
 

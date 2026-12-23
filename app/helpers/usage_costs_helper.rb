@@ -17,6 +17,16 @@ module UsageCostsHelper
     format_money(Money.new(amount, "USD"), precision: precision)
   end
 
+  # @param row [UsageCostReport::Line, UsageCostReport::Totals, UsageCostReport::OperationLine]
+  def format_ai_cost(row)
+    row.ai_unpriced? ? t("usage_costs.unpriced") : format_usage_cost(row.ai_cost, precision: 4)
+  end
+
+  # @param row [UsageCostReport::Line, UsageCostReport::Totals]
+  def format_total_cost(row)
+    row.total_unpriced? ? t("usage_costs.unpriced") : format_usage_cost(row.total)
+  end
+
   # The Plaid rates form, grouped by the product each rate belongs to, in
   # display order. Covers every key of PlaidItemUsage::RATE_SETTINGS.
   PLAID_RATE_GROUPS = {

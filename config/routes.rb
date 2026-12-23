@@ -1114,6 +1114,7 @@ Rails.application.routes.draw do
     resources :sso_identity_blocks, only: [ :destroy ]
     resources :invitations, only: [ :destroy ]
     resource :usage_costs, only: %i[show update]
+    resource :bedrock_price_alert, only: :destroy
     resources :families, only: [ :destroy ] do
       member do
         delete :invitations, to: "invitations#destroy_all"

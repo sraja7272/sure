@@ -1,0 +1,20 @@
+<%# locals: (missed_on:, pulled_at:) %>
+<div class="relative mb-4" data-testid="bedrock-price-alert">
+  <%= render DS::Alert.new(variant: :warning, title: t(".title")) do %>
+    <p>
+      <%= pulled_at ? t(".last_pull", time: l(pulled_at.in_time_zone(BedrockModelPrice::TIME_ZONE), format: :long)) : t(".never_pulled") %>
+    </p>
+    <p><%= link_to t(".view_costs"), admin_usage_costs_path, class: "underline focus-ring" %></p>
+  <% end %>
+
+  <div class="absolute top-2 right-2">
+    <%= render DS::Button.new(
+          variant: :icon,
+          icon: "x",
+          href: admin_bedrock_price_alert_path(date: missed_on.iso8601),
+          method: :delete,
+          title: t(".dismiss"),
+          aria: { label: t(".dismiss") }
+        ) %>
+  </div>
+</div>

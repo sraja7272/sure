@@ -1,0 +1,730 @@
+{
+ "formatVersion": "v1.0",
+ "offerCode": "AmazonBedrock",
+ "version": "20261223182958",
+ "products": {
+  "H9VWZ9XBKDPTFGDV": {
+   "sku": "H9VWZ9XBKDPTFGDV",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-input-tokens-standard",
+    "operation": "",
+    "inferenceType": "Input tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "GJSGTWRYT23BQVCB": {
+   "sku": "GJSGTWRYT23BQVCB",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-output-tokens-flex",
+    "operation": "",
+    "inferenceType": "Output tokens flex",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "flex",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "XMRQ7HKYCWX9G3SP": {
+   "sku": "XMRQ7HKYCWX9G3SP",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-output-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens flex",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "S49W9WUDGMQ2A4H3": {
+   "sku": "S49W9WUDGMQ2A4H3",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-input-tokens-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Input tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "8B2KNTYKD9ECRRJ5": {
+   "sku": "8B2KNTYKD9ECRRJ5",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-input-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens flex",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "BUEV4HP69F5N964K": {
+   "sku": "BUEV4HP69F5N964K",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-output-tokens-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Output tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "4CH7DPCGWBTC7USM": {
+   "sku": "4CH7DPCGWBTC7USM",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-input-tokens-priority",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens priority",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "QMDFJFQ9QQSA86HQ": {
+   "sku": "QMDFJFQ9QQSA86HQ",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-xai.grok-4.3-mantle-input-tokens-standard",
+    "operation": "",
+    "model": "xai.grok-4.3",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock",
+    "tokenType": "input_tokens_mantle"
+   }
+  },
+  "G347Q73G3CQN8KCD": {
+   "sku": "G347Q73G3CQN8KCD",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-xai.grok-4.3-mantle-output-tokens-standard",
+    "operation": "",
+    "model": "xai.grok-4.3",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock",
+    "tokenType": "output_tokens_mantle"
+   }
+  },
+  "F6SEZYUB98SAU4VQ": {
+   "sku": "F6SEZYUB98SAU4VQ",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-input-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "PK363DX7M2GU5GPK": {
+   "sku": "PK363DX7M2GU5GPK",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-input-tokens-batch",
+    "operation": "",
+    "inferenceType": "input tokens batch",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "batch",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "B47UEQK9KNZJ9MXY": {
+   "sku": "B47UEQK9KNZJ9MXY",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-input-tokens-priority",
+    "operation": "",
+    "inferenceType": "Input tokens priority",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "priority",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "XCMWHAWH3KN4S4YX": {
+   "sku": "XCMWHAWH3KN4S4YX",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-xai.grok-4.3-mantle-cache-read-tokens-standard",
+    "operation": "",
+    "model": "xai.grok-4.3",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock",
+    "tokenType": "Cache Read Input Tokens"
+   }
+  },
+  "7F4T9GZ9C6XQ2BTR": {
+   "sku": "7F4T9GZ9C6XQ2BTR",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-output-tokens-batch",
+    "operation": "",
+    "inferenceType": "output tokens batch",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "batch",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "PNQRS4AU2XF2VREN": {
+   "sku": "PNQRS4AU2XF2VREN",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-output-tokens-priority",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens priority",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "8RA8H8JXBM2PEJMG": {
+   "sku": "8RA8H8JXBM2PEJMG",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-output-tokens-priority",
+    "operation": "",
+    "inferenceType": "Output tokens priority",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "priority",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "WUEET72W8Q6TT9RZ": {
+   "sku": "WUEET72W8Q6TT9RZ",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-input-tokens-flex",
+    "operation": "",
+    "inferenceType": "Input tokens flex",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "flex",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "M3DT5P7Z22CBYS8X": {
+   "sku": "M3DT5P7Z22CBYS8X",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-mistral.mistral-large-3-675b-instruct-mantle-output-tokens-standard",
+    "operation": "",
+    "inferenceType": "Output tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "3BG26FXFTP3HQ6SM": {
+   "sku": "3BG26FXFTP3HQ6SM",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Mistral-Large-3-675b-Instruct-output-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens",
+    "model": "Mistral Large 3",
+    "provider": "Mistral",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  }
+ },
+ "terms": {
+  "OnDemand": {
+   "H9VWZ9XBKDPTFGDV": {
+    "H9VWZ9XBKDPTFGDV.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "H9VWZ9XBKDPTFGDV",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "H9VWZ9XBKDPTFGDV.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "H9VWZ9XBKDPTFGDV.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0005 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-input-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0005000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "GJSGTWRYT23BQVCB": {
+    "GJSGTWRYT23BQVCB.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "GJSGTWRYT23BQVCB",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "GJSGTWRYT23BQVCB.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "GJSGTWRYT23BQVCB.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00075 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-output-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0007500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "XMRQ7HKYCWX9G3SP": {
+    "XMRQ7HKYCWX9G3SP.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "XMRQ7HKYCWX9G3SP",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "XMRQ7HKYCWX9G3SP.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "XMRQ7HKYCWX9G3SP.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00075 per 1K output tokens flex for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0007500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "S49W9WUDGMQ2A4H3": {
+    "S49W9WUDGMQ2A4H3.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "S49W9WUDGMQ2A4H3",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "S49W9WUDGMQ2A4H3.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "S49W9WUDGMQ2A4H3.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00025 per 1K input tokens for Mistral Large 3 in US East (N. Virginia) for Batch",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0002500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "8B2KNTYKD9ECRRJ5": {
+    "8B2KNTYKD9ECRRJ5.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "8B2KNTYKD9ECRRJ5",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "8B2KNTYKD9ECRRJ5.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "8B2KNTYKD9ECRRJ5.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00025 per 1K input tokens flex for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0002500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "BUEV4HP69F5N964K": {
+    "BUEV4HP69F5N964K.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "BUEV4HP69F5N964K",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "BUEV4HP69F5N964K.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "BUEV4HP69F5N964K.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00075 per 1K output tokens for Mistral Large 3 in US East (N. Virginia) for Batch",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0007500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "4CH7DPCGWBTC7USM": {
+    "4CH7DPCGWBTC7USM.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "4CH7DPCGWBTC7USM",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "4CH7DPCGWBTC7USM.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "4CH7DPCGWBTC7USM.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00088 per 1K input tokens priority for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0008800000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "QMDFJFQ9QQSA86HQ": {
+    "QMDFJFQ9QQSA86HQ.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "QMDFJFQ9QQSA86HQ",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "QMDFJFQ9QQSA86HQ.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "QMDFJFQ9QQSA86HQ.JRTCKXETXF.6YS6EN2CT7",
+       "description": "USD 1.25 per 1M tokens for USE1-xai.grok-4.3-mantle-input-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1M tokens",
+       "pricePerUnit": {
+        "USD": "1.2500000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "G347Q73G3CQN8KCD": {
+    "G347Q73G3CQN8KCD.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "G347Q73G3CQN8KCD",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "G347Q73G3CQN8KCD.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "G347Q73G3CQN8KCD.JRTCKXETXF.6YS6EN2CT7",
+       "description": "USD 2.50 per 1M tokens for USE1-xai.grok-4.3-mantle-output-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1M tokens",
+       "pricePerUnit": {
+        "USD": "2.5000000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "F6SEZYUB98SAU4VQ": {
+    "F6SEZYUB98SAU4VQ.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "F6SEZYUB98SAU4VQ",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "F6SEZYUB98SAU4VQ.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "F6SEZYUB98SAU4VQ.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0005 per 1K input tokens for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0005000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "PK363DX7M2GU5GPK": {
+    "PK363DX7M2GU5GPK.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "PK363DX7M2GU5GPK",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "PK363DX7M2GU5GPK.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "PK363DX7M2GU5GPK.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00025 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-input-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0002500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "B47UEQK9KNZJ9MXY": {
+    "B47UEQK9KNZJ9MXY.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "B47UEQK9KNZJ9MXY",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "B47UEQK9KNZJ9MXY.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "B47UEQK9KNZJ9MXY.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00088 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-input-tokens-priority in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0008800000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "XCMWHAWH3KN4S4YX": {
+    "XCMWHAWH3KN4S4YX.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "XCMWHAWH3KN4S4YX",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "XCMWHAWH3KN4S4YX.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "XCMWHAWH3KN4S4YX.JRTCKXETXF.6YS6EN2CT7",
+       "description": "USD 0.20 per 1M tokens for USE1-xai.grok-4.3-mantle-cache-read-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1M tokens",
+       "pricePerUnit": {
+        "USD": "0.2000000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "7F4T9GZ9C6XQ2BTR": {
+    "7F4T9GZ9C6XQ2BTR.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "7F4T9GZ9C6XQ2BTR",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "7F4T9GZ9C6XQ2BTR.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "7F4T9GZ9C6XQ2BTR.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00075 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-output-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0007500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "PNQRS4AU2XF2VREN": {
+    "PNQRS4AU2XF2VREN.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "PNQRS4AU2XF2VREN",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "PNQRS4AU2XF2VREN.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "PNQRS4AU2XF2VREN.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00263 per 1K output tokens priority for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0026300000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "8RA8H8JXBM2PEJMG": {
+    "8RA8H8JXBM2PEJMG.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "8RA8H8JXBM2PEJMG",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "8RA8H8JXBM2PEJMG.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "8RA8H8JXBM2PEJMG.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00263 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-output-tokens-priority in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0026300000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "WUEET72W8Q6TT9RZ": {
+    "WUEET72W8Q6TT9RZ.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "WUEET72W8Q6TT9RZ",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "WUEET72W8Q6TT9RZ.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "WUEET72W8Q6TT9RZ.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00025 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-input-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0002500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "M3DT5P7Z22CBYS8X": {
+    "M3DT5P7Z22CBYS8X.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "M3DT5P7Z22CBYS8X",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "M3DT5P7Z22CBYS8X.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "M3DT5P7Z22CBYS8X.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0015 per 1K token for mistral.mistral-large-3-675b-instruct-mantle-output-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0015000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "3BG26FXFTP3HQ6SM": {
+    "3BG26FXFTP3HQ6SM.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "3BG26FXFTP3HQ6SM",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "3BG26FXFTP3HQ6SM.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "3BG26FXFTP3HQ6SM.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0015 per 1K output tokens for Mistral Large 3 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0015000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   }
+  }
+ }
+}

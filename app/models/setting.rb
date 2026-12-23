@@ -38,6 +38,9 @@ class Setting < RailsSettings::Base
   field :llm_max_response_tokens, type: :integer, default: integer_from_env("LLM_MAX_RESPONSE_TOKENS")
   field :llm_max_items_per_call, type: :integer, default: integer_from_env("LLM_MAX_ITEMS_PER_CALL")
 
+  # When BedrockModelPrice last pulled a price for every Bedrock model in use (ISO 8601).
+  field :bedrock_prices_pulled_at, type: :string
+
   # How long the chat UI waits for an assistant response before treating it as
   # undelivered. Self-hosted users running local models on slow hardware need
   # this well above the 90s default — a local model that takes minutes to
