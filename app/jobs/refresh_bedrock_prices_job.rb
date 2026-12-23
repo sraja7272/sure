@@ -3,7 +3,7 @@ class RefreshBedrockPricesJob < ApplicationJob
   queue_as :scheduled
 
   # Every attempt runs inside BedrockModelPrice::RETRY_WINDOW, after which admins see an alert.
-  retry_on BedrockModelPrice::PriceList::Error, BedrockModelPrice::MissingModels, wait: 5.minutes, attempts: 4 do |_job, error|
+  retry_on BedrockModelPrice::PriceList::Error, wait: 5.minutes, attempts: 4 do |_job, error|
     DebugLogEntry.capture(
       category: "bedrock_prices",
       level: "error",

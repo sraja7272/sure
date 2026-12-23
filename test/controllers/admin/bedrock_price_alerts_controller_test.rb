@@ -5,27 +5,26 @@ class Admin::BedrockPriceAlertsControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     @super_admin = users(:sure_support_staff)
-    @missed_on = Date.new(2026, 12, 23)
-    BedrockModelPrice.stubs(:missed_pull_on).returns(@missed_on)
+    show_alert :missed, "2026-12-23"
   end
 
   test "a super admin sees the alert on Home and can close it for that day" do
     sign_in @super_admin
     get root_path
-    assert_includes css_select(ALERT).text, I18n.t("pages.dashboard.bedrock_price_alert.title")
+    assert_includes css_select(ALERT).text, I18n.t("pages.dashboard.bedrock_price_alert.missed_title")
 
-    delete admin_bedrock_price_alert_path(date: @missed_on.iso8601)
+    delete admin_bedrock_price_alert_path(key: "2026-12-23")
     assert_redirected_to root_path
     get root_path
     assert_select ALERT, count: 0
 
-    BedrockModelPrice.stubs(:missed_pull_on).returns(@missed_on + 1)
+    show_alert :missed, "2026-12-24"
     get root_path
     assert_select ALERT, count: 1
   end
 
   test "there is no alert after a good pull" do
-    BedrockModelPrice.stubs(:missed_pull_on).returns(nil)
+    BedrockModelPrice.stubs(:alert).returns(nil)
     sign_in @super_admin
     get root_path
 
@@ -39,15 +38,24 @@ class Admin::BedrockPriceAlertsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select ALERT, count: 0
 
-    delete admin_bedrock_price_alert_path(date: @missed_on.iso8601)
+    delete admin_bedrock_price_alert_path(key: "2026-12-23")
     assert_redirected_to root_path
     assert_nil user.reload.preferences&.dig("dismissed_bedrock_price_alert")
   end
 
-  test "an invalid date is refused" do
+  test "a model AWS doesn't list is named, and stays closed until the model changes" do
     sign_in @super_admin
-    delete admin_bedrock_price_alert_path(date: "nope")
+    show_alert :unlisted, "mistral.new", models: [ "mistral.new" ]
+    get root_path
+    assert_includes css_select(ALERT).text, "mistral.new"
 
-    assert_response :unprocessable_entity
+    delete admin_bedrock_price_alert_path(key: "mistral.new")
+    get root_path
+    assert_select ALERT, count: 0
   end
+
+  private
+    def show_alert(kind, key, models: [])
+      BedrockModelPrice.stubs(:alert).returns(BedrockModelPrice::Alert.new(kind:, key:, pulled_at: Time.current, models:))
+    end
 end

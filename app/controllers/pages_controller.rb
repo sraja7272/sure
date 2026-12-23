@@ -57,7 +57,7 @@ class PagesController < ApplicationController
     @customizing_dashboard = params[:customize].present?
     @just_hidden_section = params[:hidden_section]
     @just_shown_section = params[:shown_section]
-    @bedrock_price_alert_on = Current.user.bedrock_price_alert_on
+    @bedrock_price_alert = Current.user.bedrock_price_alert
 
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.dashboard"), nil ] ]
   end

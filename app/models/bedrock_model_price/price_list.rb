@@ -30,13 +30,13 @@ class BedrockModelPrice::PriceList
     @terms = hash(hash(hash(data)["terms"])["OnDemand"])
   end
 
-  # Only models with one valid input price and one valid output price.
+  # Only models with a valid input price and a valid output price.
   def rows
     prices = Hash.new { |models, model| models[model] = {} }
 
     @products.each do |sku, product|
       match = USAGE_TYPE.match(hash(hash(product)["attributes"])["usagetype"].to_s)
-      prices[match[:model]][match[:side]] = price(sku) if match
+      prices[match[:model]][match[:side]] ||= price(sku) if match
     end
 
     prices.filter_map do |model, sides|

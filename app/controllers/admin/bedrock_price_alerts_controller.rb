@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 module Admin
-  # The Home page alert about a missed Bedrock price pull.
+  # The Home page alert about Bedrock's prices (BedrockModelPrice.alert).
   class BedrockPriceAlertsController < Admin::BaseController
     def destroy
-      Current.user.dismiss_bedrock_price_alert!(Date.iso8601(params[:date].to_s))
+      Current.user.dismiss_bedrock_price_alert!(params.expect(:key))
       redirect_back_or_to root_path, status: :see_other
-    rescue Date::Error
-      head :unprocessable_entity
     end
   end
 end

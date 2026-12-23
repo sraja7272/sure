@@ -6,6 +6,7 @@ class BedrockModelPriceTest < ActiveSupport::TestCase
   setup do
     @family = families(:dylan_family)
     Setting.bedrock_prices_pulled_at = nil
+    Setting.bedrock_unlisted_models = nil
     use_model MODEL
     list_prices
   end
@@ -50,27 +51,60 @@ class BedrockModelPriceTest < ActiveSupport::TestCase
     assert_equal({ prompt: 0.5, completion: 1.5 }, BedrockModelPrice.pricing_for(MODEL))
   end
 
-  test "a pull without the model in use saves the others but doesn't count" do
+  test "a pull counts even when AWS doesn't list the model in use, and the alert names it" do
     use_model "mistral.brand-new"
 
-    assert_raises(BedrockModelPrice::MissingModels) { BedrockModelPrice.pull! }
+    assert_difference -> { DebugLogEntry.with_category("bedrock_prices").count }, 1 do
+      BedrockModelPrice.pull!
+    end
 
-    assert_nil BedrockModelPrice.pulled_at
-    assert BedrockModelPrice.exists?(model: MODEL)
+    assert BedrockModelPrice.pulled_at
+    assert_equal :unlisted, BedrockModelPrice.alert.kind
+    assert_equal [ "mistral.brand-new" ], BedrockModelPrice.alert.models
+
+    use_model MODEL
+    assert_nil BedrockModelPrice.alert
+  end
+
+  test "a model AWS stops listing keeps its last price and raises the alert" do
+    BedrockModelPrice.pull!
+    BedrockModelPrice::PriceList.stubs(:fetch).returns([ { model: "xai.grok-4.3", prompt_price: 1, completion_price: 2 } ])
+    BedrockModelPrice.pull!
+
+    assert_equal 0.5, BedrockModelPrice.pricing_for(MODEL)[:prompt]
+    assert_equal [ MODEL ], BedrockModelPrice.alert.models
   end
 
   test "is needed for a Bedrock model or calls still waiting for a price" do
-    assert BedrockModelPrice.needed?
+    [ MODEL, "ai21.jamba-1-5-large-v1:0" ].each do |model|
+      use_model model
+      assert BedrockModelPrice.needed?, model
+    end
 
-    use_model "gpt-4.1"
-    assert_not BedrockModelPrice.needed?
-
-    usage(model: "llama3.1:8b")
-    usage(model: "anthropic.claude-sonnet-4-5-20250929-v1:0")
-    assert_not BedrockModelPrice.needed?
+    [ "gpt-4.1", "llama3.1:8b", "hf.co/user/repo", "anthropic.claude-sonnet-4-5-20250929-v1:0" ].each do |model|
+      use_model model
+      usage(model: model)
+      assert_not BedrockModelPrice.needed?, model
+    end
 
     usage
     assert BedrockModelPrice.needed?
+  end
+
+  test "reads the models in use from the AI configuration" do
+    Ai::Config.unstub(:current)
+
+    with_env_overrides("OPENAI_ACCESS_TOKEN" => "key", "OPENAI_URI_BASE" => "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1", "OPENAI_MODEL" => MODEL) do
+      assert BedrockModelPrice.in_use?
+    end
+  end
+
+  test "a pull is overdue before the first one and after a missed one" do
+    assert BedrockModelPrice.pull_overdue?
+
+    BedrockModelPrice.pull!
+    assert_not BedrockModelPrice.pull_overdue?
+    travel(2.days) { assert BedrockModelPrice.pull_overdue? }
   end
 
   test "a pull is missed from 4:30 AM Central, in winter and summer time" do

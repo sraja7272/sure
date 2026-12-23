@@ -43,7 +43,9 @@ en:
       new: "New"
       sections_aria_label: "Dashboard sections"
       bedrock_price_alert:
-        title: "AI prices weren't updated today"
+        missed_title: "AI prices weren't updated today"
+        unlisted_title: "AWS doesn't list a price for your AI model"
+        unlisted: "No current price for %{models}. Its costs use the last saved price, or show as unpriced if there is none."
         last_pull: "Last updated %{time}. New AI costs use the last saved prices until the next update."
         never_pulled: "Prices have never been updated, so AI costs may show as unpriced."
         view_costs: "View usage costs"

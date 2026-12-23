@@ -11,11 +11,13 @@ class BedrockModelPrice < ApplicationRecord
   # Leaves room for the job's retries before a pull counts as missed.
   RETRY_WINDOW = 30.minutes
 
-  # Bedrock model IDs are "vendor.model". Claude is left out: AWS doesn't list its prices with
-  # the others, and LlmUsage deliberately keeps "anthropic." IDs unpriced.
-  MODEL_ID = /\A(?!anthropic\.)[a-z]+\.[a-z]/
+  # Bedrock model IDs are "vendor.model", read by both Ruby and Postgres. Claude is left out: AWS
+  # doesn't list its prices with the others, and LlmUsage keeps "anthropic." IDs unpriced.
+  MODEL_ID = "^(?!anthropic\\.)[a-z][a-z0-9]*\\.[a-z][a-z0-9._:-]*$".freeze
 
-  MissingModels = Class.new(StandardError)
+  # What super admins are told on Home. `key` identifies what closing the alert hides: one day's
+  # missed pull, or the same unlisted models until they change.
+  Alert = Data.define(:kind, :key, :pulled_at, :models)
 
   validates :region, :model, presence: true
   validates :prompt_price, :completion_price, numericality: { greater_than: 0 }
@@ -27,8 +29,8 @@ class BedrockModelPrice < ApplicationRecord
       { prompt: price.prompt_price.to_f, completion: price.completion_price.to_f } if price
     end
 
-    # Saves today's prices, then prices the calls that were waiting for one. A pull counts as done
-    # only when it priced every model in use; otherwise the earlier prices stay.
+    # Saves today's prices, then prices the calls that were waiting for one. A model AWS stops
+    # listing keeps its last price.
     def pull!
       rows = PriceList.fetch(REGION)
 
@@ -37,9 +39,9 @@ class BedrockModelPrice < ApplicationRecord
         price_waiting_calls
       end
 
-      missing = models_in_use - rows.pluck(:model)
-      raise MissingModels, "AWS lists no #{REGION} price for #{missing.to_sentence}" if missing.any?
-
+      unlisted = models_in_use - rows.pluck(:model)
+      report_unlisted(unlisted) if unlisted.any?
+      Setting.bedrock_unlisted_models = unlisted.join(",")
       Setting.bedrock_prices_pulled_at = Time.current.iso8601
     end
 
@@ -53,7 +55,20 @@ class BedrockModelPrice < ApplicationRecord
 
     # Calls made before a switch to another provider still need their price.
     def needed?
-      in_use? || waiting_calls.where("model ~ ?", "^[a-z]+\\.[a-z]").where.not("model LIKE 'anthropic.%'").exists?
+      in_use? || waiting_calls.exists?
+    end
+
+    # For a worker that starts after an upgrade, or was down at the scheduled time.
+    def pull_overdue?
+      pulled_at.nil? || missed_pull_on.present?
+    end
+
+    def alert
+      if (missed_on = missed_pull_on)
+        Alert.new(kind: :missed, key: missed_on.iso8601, pulled_at: pulled_at, models: [])
+      elsif (models = Setting.bedrock_unlisted_models.to_s.split(",") & models_in_use).any?
+        Alert.new(kind: :unlisted, key: models.sort.join(","), pulled_at: pulled_at, models: models)
+      end
     end
 
     # The Central date of the latest daily pull if it didn't succeed, otherwise nil.
@@ -70,21 +85,31 @@ class BedrockModelPrice < ApplicationRecord
     private
       # The configured LLMs' Bedrock IDs. Embedding calls have no usage rows to price.
       def models_in_use
-        Ai::Config.current.routes.except(:embed).values.flatten.map { |route| route.model.name }.uniq.grep(MODEL_ID)
+        Ai::Config.current.routes.except(:embed).values.flatten.map { |route| route.model.name }.uniq.grep(Regexp.new(MODEL_ID))
       end
 
       def waiting_calls
-        LlmUsage.where(estimated_cost: nil).where("prompt_tokens > 0 OR completion_tokens > 0")
+        LlmUsage.where(estimated_cost: nil).where("prompt_tokens > 0 OR completion_tokens > 0").where("model ~ ?", MODEL_ID)
       end
 
       # The same sum as LlmUsage.calculate_cost.
       def price_waiting_calls
-        where(region: REGION).find_each do |price|
+        where(region: REGION, model: waiting_calls.distinct.pluck(:model)).find_each do |price|
           waiting_calls.where(model: price.model).update_all([
             "estimated_cost = ROUND((prompt_tokens * ? + completion_tokens * ?) / 1000000, 6)",
             price.prompt_price, price.completion_price
           ])
         end
+      end
+
+      def report_unlisted(models)
+        DebugLogEntry.capture(
+          category: "bedrock_prices",
+          level: "warn",
+          message: "AWS lists no price for a Bedrock model in use",
+          source: name,
+          metadata: { region: REGION, models: models }
+        )
       end
   end
 end

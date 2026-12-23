@@ -1292,8 +1292,9 @@ which needs no AWS key. A job reads it every day at 4:00 AM US Central, and once
 worker first starts, and saves one standard on-demand price per model. The region is
 `BedrockModelPrice::REGION` (`us-east-1`). Each update also prices earlier requests that have tokens
 but no cost; costs already saved never change. If a day's update fails, the last saved
-prices stay in use and super admins see an alert on the Home page. Claude models on Bedrock, and
-models missing from the AWS list, stay unpriced.
+prices stay in use and super admins see an alert on the Home page. They also see one when
+AWS doesn't list the model in use. Claude models on Bedrock, and models AWS has never listed, stay
+unpriced. Cached input is priced at the full input rate.
 
 For comparison, GPT-4.1 is $2 input / $8 output, GPT-5 is $1.25 / $10,
 and GPT-4o mini is $0.15 / $0.60.
