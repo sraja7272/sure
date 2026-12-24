@@ -125,11 +125,10 @@ class PlaidItemTest < ActiveSupport::TestCase
 
   test "sync_later_with_follow_up queues nothing more when the sync has yet to fetch" do
     assert_no_enqueued_jobs only: PlaidFollowUpSyncJob do
-      @plaid_item.sync_later_with_follow_up
-      @plaid_item.sync_later_with_follow_up
+      assert_difference -> { @plaid_item.syncs.count }, 1 do
+        2.times { @plaid_item.sync_later_with_follow_up }
+      end
     end
-
-    assert_equal 1, @plaid_item.syncs.count
   end
 
   test "get_update_link_token re-raises other Plaid errors so the controller can surface them" do

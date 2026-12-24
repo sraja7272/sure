@@ -5,6 +5,7 @@ module Admin
     before_action :require_hosted_push, only: :send_test_push
     before_action :require_hosted_usage, only: :hosted_usage
     skip_before_action :sync_family, only: :hosted_usage
+    skip_after_action :check_plaid_for_updates, only: :hosted_usage
 
     # Bypass the per-request memo / cross-request cache that the layout
     # banner uses. An operator landing on this page (often right after

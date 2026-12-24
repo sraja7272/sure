@@ -8,6 +8,7 @@ class PlaidUpdatesCheckJobTest < ActiveJob::TestCase
     @family = families(:dylan_family)
     @plaid_item = plaid_items(:one)
     @plaid_item.update!(provider_updated_at: IMPORTED_AT)
+    @plaid_item.syncs.destroy_all
     @provider = mock("Provider::Plaid")
     Provider::Registry.stubs(:plaid_provider_for_region).returns(@provider)
   end
