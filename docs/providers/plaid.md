@@ -114,5 +114,5 @@ Sure only imports data Plaid has already collected, which has no per-call fee. I
 Sure imports when:
 
 - Plaid's webhook announces new data. Your instance must be reachable from the internet.
-- Someone loads a page and Plaid has updated a connection since the last import. Sure asks at most once a minute per family. Plaid reports no update time for a connection that only has liabilities, so those wait for the daily sync.
+- Someone loads a page and Plaid has updated a connection since the last import. Sure asks at most once a minute per family, and leaves a connection alone for an hour after a check or sync that failed or was cancelled. Plaid reports no update time for a connection that only has liabilities, so those wait for the daily sync.
 - The daily sync or a connection's **Sync frequency** is due, or someone presses **Sync**.

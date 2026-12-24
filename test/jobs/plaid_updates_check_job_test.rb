@@ -66,14 +66,21 @@ class PlaidUpdatesCheckJobTest < ActiveJob::TestCase
     assert_not_synced(@plaid_item) { check }
   end
 
-  test "waits before retrying an item whose last sync failed" do
-    failed_sync = @plaid_item.syncs.create!(status: "failed", created_at: 3.hours.ago, failed_at: 5.minutes.ago)
+  test "waits before retrying an item whose last sync failed or was cancelled" do
     plaid_updated(@plaid_item, transactions: IMPORTED_AT + 1.hour)
 
-    assert_not_synced(@plaid_item) { check }
+    [
+      { status: "failed" },
+      { status: "stale", cancel_requested_at: Time.current },
+      { status: "syncing", cancel_requested_at: Time.current }
+    ].each do |attributes|
+      Sync.where(syncable: @plaid_item).delete_all
+      sync = @plaid_item.syncs.create!(created_at: 3.hours.ago, **attributes)
+      assert_not_synced(@plaid_item) { check }
 
-    failed_sync.update!(failed_at: 2.hours.ago)
-    assert_synced(@plaid_item) { check }
+      sync.update_columns(updated_at: 2.hours.ago)
+      assert_synced(@plaid_item) { check }
+    end
   end
 
   test "waits before repeating a check that failed" do
