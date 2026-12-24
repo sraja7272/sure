@@ -1,8 +1,24 @@
 module Family::PlaidConnectable
   extend ActiveSupport::Concern
 
+  # Keeps page loads well inside Plaid's per-item limits on /item/get.
+  PLAID_UPDATES_CHECK_INTERVAL = 1.minute
+
   included do
     has_many :plaid_items, dependent: :destroy
+  end
+
+  # Imports whatever Plaid has updated since our last import, at most one check
+  # per interval however many members are loading pages.
+  def check_plaid_for_updates_later
+    # Not `write(unless_exist: true)`: the file store, the default without
+    # REDIS_URL, ignores expiry there and would never allow a second check.
+    # Two page views racing past this only cost a spare unbilled request.
+    cache_key = "family:#{id}:plaid_updates_check"
+    return if Rails.cache.exist?(cache_key)
+
+    Rails.cache.write(cache_key, true, expires_in: PLAID_UPDATES_CHECK_INTERVAL)
+    PlaidUpdatesCheckJob.perform_later(self)
   end
 
   def can_connect_plaid_us?

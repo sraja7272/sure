@@ -31,7 +31,11 @@ class PlaidItem::Importer
     def fetch_and_import_item_data
       # Saved before the institution request so a failure there does not lose
       # billed_products, which the month's usage row is priced from.
-      item_data = plaid_provider.get_item(plaid_item.access_token).item
+      item_response = plaid_provider.get_item(plaid_item.access_token)
+      # Read before any data is fetched: an update Plaid makes meanwhile is then
+      # still newer than what is saved, and gets imported by the next check.
+      @provider_updated_at = PlaidItem.provider_updated_at_from(item_response)
+      item_data = item_response.item
       plaid_item.upsert_plaid_snapshot!(item_data)
 
       institution_data = plaid_provider.get_institution(item_data.institution_id).institution
@@ -69,8 +73,8 @@ class PlaidItem::Importer
 
         clear_liabilities_of_omitted_accounts(snapshot)
 
-        # Once we know all data has been imported, save the cursor to avoid re-fetching the same data next time
-        plaid_item.update!(next_cursor: transactions_cursor)
+        # Once we know all data has been imported, save the cursor and Plaid's update time to avoid re-fetching the same data next time
+        plaid_item.update!(next_cursor: transactions_cursor, **{ provider_updated_at: @provider_updated_at }.compact)
       end
     end
 

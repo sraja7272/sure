@@ -1092,21 +1092,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.body.scan(/translation missing: [\w.]+/).uniq
   end
 
-  test "sync all requests fresh Plaid transactions before syncing the family" do
-    sequence = sequence("manual sync all")
-    Family.any_instance
-      .expects(:request_plaid_transactions_refreshes_later)
-      .with(source: "AccountsController#sync_all")
-      .in_sequence(sequence)
-    Family.any_instance.expects(:sync_later).once.in_sequence(sequence)
-
-    post sync_all_accounts_url
-
-    assert_redirected_to accounts_url
-  end
-
-  test "sync all continues when Plaid refresh orchestration cannot be enqueued" do
-    PlaidTransactionsRefreshAllJob.stubs(:perform_later).raises(RedisClient::Error, "Redis unavailable")
+  test "sync all syncs the family" do
     Family.any_instance.expects(:sync_later).once
 
     post sync_all_accounts_url
@@ -1972,7 +1958,7 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
     # Mock at the class level since controller loads account from DB
     Account.any_instance.expects(:syncing?).returns(false)
     PlaidItem.any_instance.expects(:syncing?).returns(false)
-    PlaidItem.any_instance.expects(:sync_later_with_provider_refresh).once
+    PlaidItem.any_instance.expects(:sync_later).once
 
     post sync_account_url(@account)
     assert_redirected_to account_url(@account)

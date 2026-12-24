@@ -17,11 +17,11 @@ class PlaidItem::WebhookProcessor
 
     case [ webhook_type, webhook_code ]
     when [ "TRANSACTIONS", "SYNC_UPDATES_AVAILABLE" ]
-      plaid_item.sync_later
+      plaid_item.sync_later_with_follow_up
     when [ "INVESTMENTS_TRANSACTIONS", "DEFAULT_UPDATE" ]
-      plaid_item.sync_later
+      plaid_item.sync_later_with_follow_up
     when [ "HOLDINGS", "DEFAULT_UPDATE" ]
-      plaid_item.sync_later
+      plaid_item.sync_later_with_follow_up
     when [ "ITEM", "ERROR" ]
       if error["error_code"] == "ITEM_LOGIN_REQUIRED"
         plaid_item.update!(status: :requires_update)

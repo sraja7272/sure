@@ -76,7 +76,7 @@ class PlaidItemsController < ApplicationController
   end
 
   def sync
-    @plaid_item.sync_later_with_provider_refresh
+    @plaid_item.sync_later_with_follow_up
 
     respond_to do |format|
       format.html { redirect_back_or_to accounts_path }

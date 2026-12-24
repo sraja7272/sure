@@ -113,6 +113,24 @@ class PlaidItemTest < ActiveSupport::TestCase
     end
   end
 
+  test "sync_later_with_follow_up follows a sync that finishes while being joined" do
+    active_sync = @plaid_item.syncs.create!
+    active_sync.start!
+    @plaid_item.stubs(:sync_later).with { active_sync.update!(status: "completed") }.returns(active_sync)
+
+    assert_enqueued_with job: PlaidFollowUpSyncJob do
+      @plaid_item.sync_later_with_follow_up
+    end
+  end
+
+  test "sync_later_with_follow_up queues nothing more when the sync has yet to fetch" do
+    assert_no_enqueued_jobs only: PlaidFollowUpSyncJob do
+      assert_difference -> { @plaid_item.syncs.count }, 1 do
+        2.times { @plaid_item.sync_later_with_follow_up }
+      end
+    end
+  end
+
   test "get_update_link_token re-raises other Plaid errors so the controller can surface them" do
     # Issue #1792: silently swallowing all Plaid errors here is what made the
     # "modal closes with nothing happening" experience so opaque.
@@ -141,75 +159,6 @@ class PlaidItemTest < ActiveSupport::TestCase
       @plaid_item.get_update_link_token(webhooks_url: "https://x", redirect_url: "https://x")
     end
     assert_predicate @plaid_item.reload, :good?
-  end
-
-  test "user sync requests a provider refresh when cooldown lease is acquired" do
-    @plaid_item.stubs(:shared_transactions_refresh_cache?).returns(true)
-    Rails.cache.expects(:write).with(
-      "plaid_item:#{@plaid_item.id}:transactions_refresh_requested",
-      true,
-      expires_in: PlaidItem::TRANSACTIONS_REFRESH_COOLDOWN,
-      unless_exist: true
-    ).returns(true)
-
-    assert_enqueued_with(job: PlaidTransactionsRefreshJob, args: [ @plaid_item ]) do
-      @plaid_item.request_transactions_refresh_later
-    end
-  end
-
-  test "user sync does not duplicate a recent provider refresh request" do
-    @plaid_item.stubs(:shared_transactions_refresh_cache?).returns(true)
-    Rails.cache.stubs(:write).returns(false)
-
-    assert_no_enqueued_jobs only: PlaidTransactionsRefreshJob do
-      @plaid_item.request_transactions_refresh_later
-    end
-  end
-
-  test "user sync does not request refresh without the transactions product" do
-    @plaid_item.update!(billed_products: [ "investments" ])
-
-    Rails.cache.expects(:write).never
-    assert_no_enqueued_jobs only: PlaidTransactionsRefreshJob do
-      @plaid_item.request_transactions_refresh_later
-    end
-  end
-
-  test "user sync rejects provider refresh without a shared cache" do
-    @plaid_item.stubs(:shared_transactions_refresh_cache?).returns(false)
-
-    Rails.cache.expects(:write).never
-    assert_no_enqueued_jobs only: PlaidTransactionsRefreshJob do
-      @plaid_item.request_transactions_refresh_later
-    end
-  end
-
-  # The test env's null store runs the real check. Naming MemCacheStore there
-  # autoloads it, and that raises LoadError without the dalli gem.
-  test "user sync skips provider refresh on an unshared cache without loading dalli" do
-    assert_no_enqueued_jobs only: PlaidTransactionsRefreshJob do
-      @plaid_item.request_transactions_refresh_later
-    end
-  end
-
-  test "user sync releases cooldown lease when refresh job is not enqueued" do
-    @plaid_item.stubs(:shared_transactions_refresh_cache?).returns(true)
-    Rails.cache.stubs(:write).returns(true)
-    PlaidTransactionsRefreshJob.stubs(:perform_later).returns(false)
-    Rails.cache.expects(:delete).with("plaid_item:#{@plaid_item.id}:transactions_refresh_requested")
-
-    @plaid_item.request_transactions_refresh_later
-  end
-
-  test "user sync releases cooldown lease when refresh job enqueue raises" do
-    @plaid_item.stubs(:shared_transactions_refresh_cache?).returns(true)
-    Rails.cache.stubs(:write).returns(true)
-    PlaidTransactionsRefreshJob.stubs(:perform_later).raises(RedisClient::Error, "Redis unavailable")
-    Rails.cache.expects(:delete).with("plaid_item:#{@plaid_item.id}:transactions_refresh_requested")
-
-    assert_raises RedisClient::Error do
-      @plaid_item.request_transactions_refresh_later
-    end
   end
 
   test "destroy records the item's usage for the month before removing it" do
@@ -247,13 +196,6 @@ class PlaidItemTest < ActiveSupport::TestCase
 
     assert_not Family.exists?(family.id)
     assert_not PlaidItem.exists?(item.id)
-  end
-
-  test "user sync preserves follow-up sync while requesting provider refresh" do
-    @plaid_item.expects(:request_transactions_refresh_later).once
-    @plaid_item.expects(:sync_later_with_follow_up).once
-
-    @plaid_item.sync_later_with_provider_refresh
   end
 
   test "upsert_plaid_snapshot! records the item's usage for the month" do

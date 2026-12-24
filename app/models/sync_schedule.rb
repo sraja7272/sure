@@ -4,8 +4,8 @@
 # every TICK and syncs whatever has come due.
 #
 # Per connection rather than global because connections differ in what a
-# sync costs: Plaid bills per transactions refresh and banks rate-limit,
-# while an exchange API key is cheap to poll every few minutes.
+# sync costs: banks and aggregators rate-limit, and some providers bill per
+# request, while an exchange API key is cheap to poll every few minutes.
 class SyncSchedule < ApplicationRecord
   TICK = 15.minutes
 

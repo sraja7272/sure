@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -2001,6 +2001,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.uuid "owner_id"
     t.string "plaid_id", null: false
     t.string "plaid_region", default: "us", null: false
+    t.datetime "provider_updated_at"
     t.jsonb "raw_institution_payload", default: {}
     t.jsonb "raw_payload", default: {}
     t.boolean "scheduled_for_deletion", default: false
