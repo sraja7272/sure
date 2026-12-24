@@ -29,6 +29,13 @@ class BedrockModelPrice::PriceListTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps a valid price when a second entry for it is unusable" do
+    sku, product = @data["products"].find { |_, item| item.dig("attributes", "usagetype").end_with?("#{MODEL}-mantle-input-tokens-standard") }
+    @data["products"]["DUPLICATE"] = product.merge("sku" => "DUPLICATE")
+
+    assert_equal BigDecimal("0.5"), rows.find { |price| price[:model] == MODEL }[:prompt_price], sku
+  end
+
   test "fetch reads the region's public file" do
     stub_request(:get, URL).to_return(body: @data.to_json)
 

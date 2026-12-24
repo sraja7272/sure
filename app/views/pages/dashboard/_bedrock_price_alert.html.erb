@@ -17,7 +17,7 @@
     <%= render DS::Button.new(
           variant: :icon,
           icon: "x",
-          href: admin_bedrock_price_alert_path(key: alert.key),
+          href: admin_bedrock_price_alert_path(kind: alert.kind, key: alert.key),
           method: :delete,
           title: t(".dismiss"),
           aria: { label: t(".dismiss") }

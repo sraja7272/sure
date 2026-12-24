@@ -92,7 +92,7 @@ Sidekiq.configure_server do |config|
 
   # The first pull after an upgrade, or one missed while no worker ran, doesn't wait a day.
   config.on(:startup) do
-    RefreshBedrockPricesJob.perform_later if BedrockModelPrice.pull_overdue?
+    RefreshBedrockPricesJob.perform_later(only_overdue: true)
   rescue => e
     Rails.logger.error("[RefreshBedrockPricesJob] Failed to enqueue an overdue pull: #{e.message}")
   end

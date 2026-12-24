@@ -12,11 +12,13 @@ class BedrockModelPrice < ApplicationRecord
   RETRY_WINDOW = 30.minutes
 
   # Bedrock model IDs are "vendor.model", read by both Ruby and Postgres. Claude is left out: AWS
-  # doesn't list its prices with the others, and LlmUsage keeps "anthropic." IDs unpriced.
-  MODEL_ID = "^(?!anthropic\\.)[a-z][a-z0-9]*\\.[a-z][a-z0-9._:-]*$".freeze
+  # doesn't list its prices with the others, and LlmUsage keeps "anthropic." IDs unpriced,
+  # with or without a "us."-style prefix.
+  MODEL_ID = "^(?!([a-z]+\\.)?anthropic\\.)[a-z][a-z0-9]*\\.[a-z][a-z0-9._:-]*$".freeze
 
   # What super admins are told on Home. `key` identifies what closing the alert hides: one day's
   # missed pull, or the same unlisted models until they change.
+  ALERT_KINDS = %w[missed unlisted].freeze
   Alert = Data.define(:kind, :key, :pulled_at, :models)
 
   validates :region, :model, presence: true
@@ -58,9 +60,10 @@ class BedrockModelPrice < ApplicationRecord
       in_use? || waiting_calls.exists?
     end
 
-    # For a worker that starts after an upgrade, or was down at the scheduled time.
+    # Whether to pull now rather than wait for the schedule: after an upgrade, a switch to Bedrock,
+    # or a scheduled time when no worker ran. The retry window doesn't matter here.
     def pull_overdue?
-      pulled_at.nil? || missed_pull_on.present?
+      needed? && pulled_before?(latest_due(Time.current))
     end
 
     def alert
@@ -75,14 +78,21 @@ class BedrockModelPrice < ApplicationRecord
     def missed_pull_on
       return unless in_use?
 
-      now = Time.current.in_time_zone(TIME_ZONE)
-      due = now.change(hour: PULL_HOUR)
-      due -= 1.day if now < due + RETRY_WINDOW
-
-      due.to_date if pulled_at.nil? || pulled_at < due
+      due = latest_due(RETRY_WINDOW.ago)
+      due.to_date if pulled_before?(due)
     end
 
     private
+      def latest_due(time)
+        time = time.in_time_zone(TIME_ZONE)
+        due = time.change(hour: PULL_HOUR)
+        time < due ? due - 1.day : due
+      end
+
+      def pulled_before?(time)
+        pulled_at.nil? || pulled_at < time
+      end
+
       # The configured LLMs' Bedrock IDs. Embedding calls have no usage rows to price.
       def models_in_use
         Ai::Config.current.routes.except(:embed).values.flatten.map { |route| route.model.name }.uniq.grep(Regexp.new(MODEL_ID))

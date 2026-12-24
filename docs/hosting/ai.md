@@ -1288,8 +1288,8 @@ Custom endpoints may charge different rates.
 
 **Amazon Bedrock** reports tokens but no cost, so Sure prices Bedrock models from
 AWS's [public price list](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html),
-which needs no AWS key. A job reads it every day at 4:00 AM US Central, and once when the
-worker first starts, and saves one standard on-demand price per model. The region is
+which needs no AWS key. A job reads it every day at 4:00 AM US Central, or as soon as
+a worker starts or Bedrock is set up in Settings if that pull was missed, and saves one standard on-demand price per model. The region is
 `BedrockModelPrice::REGION` (`us-east-1`). Each update also prices earlier requests that have tokens
 but no cost; costs already saved never change. If a day's update fails, the last saved
 prices stay in use and super admins see an alert on the Home page. They also see one when

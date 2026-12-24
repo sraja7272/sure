@@ -13,7 +13,8 @@ class RefreshBedrockPricesJob < ApplicationJob
     )
   end
 
-  def perform
-    BedrockModelPrice.pull! if BedrockModelPrice.needed?
+  # only_overdue: skip the pull when the latest scheduled one succeeded.
+  def perform(only_overdue: false)
+    BedrockModelPrice.pull! if only_overdue ? BedrockModelPrice.pull_overdue? : BedrockModelPrice.needed?
   end
 end

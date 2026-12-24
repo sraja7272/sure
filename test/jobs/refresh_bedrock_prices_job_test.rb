@@ -15,6 +15,14 @@ class RefreshBedrockPricesJobTest < ActiveJob::TestCase
     RefreshBedrockPricesJob.perform_now
   end
 
+  test "skips a pull that isn't overdue when asked to" do
+    BedrockModelPrice.stubs(:needed?).returns(true)
+    BedrockModelPrice.stubs(:pull_overdue?).returns(false)
+    BedrockModelPrice.expects(:pull!).never
+
+    RefreshBedrockPricesJob.perform_now(only_overdue: true)
+  end
+
   test "retries a failed pull, then records it for admins" do
     BedrockModelPrice.stubs(:needed?).returns(true)
     BedrockModelPrice.expects(:pull!).times(4).raises(BedrockModelPrice::PriceList::Error, "HTTP 503")

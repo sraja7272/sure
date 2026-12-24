@@ -13,7 +13,7 @@ class Admin::BedrockPriceAlertsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_includes css_select(ALERT).text, I18n.t("pages.dashboard.bedrock_price_alert.missed_title")
 
-    delete admin_bedrock_price_alert_path(key: "2026-12-23")
+    delete admin_bedrock_price_alert_path(kind: "missed", key: "2026-12-23")
     assert_redirected_to root_path
     get root_path
     assert_select ALERT, count: 0
@@ -38,9 +38,9 @@ class Admin::BedrockPriceAlertsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_select ALERT, count: 0
 
-    delete admin_bedrock_price_alert_path(key: "2026-12-23")
+    delete admin_bedrock_price_alert_path(kind: "missed", key: "2026-12-23")
     assert_redirected_to root_path
-    assert_nil user.reload.preferences&.dig("dismissed_bedrock_price_alert")
+    assert_nil user.reload.preferences&.dig("dismissed_bedrock_price_alerts")
   end
 
   test "a model AWS doesn't list is named, and stays closed until the model changes" do
@@ -49,9 +49,20 @@ class Admin::BedrockPriceAlertsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_includes css_select(ALERT).text, "mistral.new"
 
-    delete admin_bedrock_price_alert_path(key: "mistral.new")
+    delete admin_bedrock_price_alert_path(kind: "unlisted", key: "mistral.new")
+    show_alert :missed, "2026-12-24"
+    delete admin_bedrock_price_alert_path(kind: "missed", key: "2026-12-24")
+
+    show_alert :unlisted, "mistral.new", models: [ "mistral.new" ]
     get root_path
     assert_select ALERT, count: 0
+  end
+
+  test "an unknown kind of alert is refused" do
+    sign_in @super_admin
+    delete admin_bedrock_price_alert_path(kind: "other", key: "x")
+
+    assert_response :unprocessable_entity
   end
 
   private

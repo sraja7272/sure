@@ -81,7 +81,8 @@ class BedrockModelPriceTest < ActiveSupport::TestCase
       assert BedrockModelPrice.needed?, model
     end
 
-    [ "gpt-4.1", "llama3.1:8b", "hf.co/user/repo", "anthropic.claude-sonnet-4-5-20250929-v1:0" ].each do |model|
+    [ "gpt-4.1", "llama3.1:8b", "hf.co/user/repo", "anthropic.claude-sonnet-4-5-20250929-v1:0",
+      "us.anthropic.claude-sonnet-4-5-20250929-v1:0" ].each do |model|
       use_model model
       usage(model: model)
       assert_not BedrockModelPrice.needed?, model
@@ -105,6 +106,21 @@ class BedrockModelPriceTest < ActiveSupport::TestCase
     BedrockModelPrice.pull!
     assert_not BedrockModelPrice.pull_overdue?
     travel(2.days) { assert BedrockModelPrice.pull_overdue? }
+  end
+
+  test "a worker that starts right after the scheduled time catches up before the alert is due" do
+    Setting.bedrock_prices_pulled_at = Time.utc(2026, 12, 22, 10, 1).iso8601
+
+    travel_to Time.utc(2026, 12, 23, 10, 15) do
+      assert BedrockModelPrice.pull_overdue?
+      assert_nil BedrockModelPrice.missed_pull_on
+    end
+  end
+
+  test "no pull is overdue on an install without Bedrock" do
+    use_model "gpt-4.1"
+
+    assert_not BedrockModelPrice.pull_overdue?
   end
 
   test "a pull is missed from 4:30 AM Central, in winter and summer time" do
