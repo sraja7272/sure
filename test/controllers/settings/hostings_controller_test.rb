@@ -3,6 +3,7 @@ require "ostruct"
 
 class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
   include ProviderTestHelper
+  include ActiveJob::TestHelper
 
   setup do
     # setting[...] values are instance-wide, so saving them takes a super
@@ -875,6 +876,18 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal "https://api.example.com/v1", Setting.openai_uri_base
       assert_equal "gpt-4", Setting.openai_model
+    end
+  end
+
+  test "saving the AI model pulls overdue Bedrock prices, other settings don't" do
+    with_self_hosting do
+      assert_no_enqueued_jobs(only: RefreshBedrockPricesJob) do
+        patch settings_hosting_url, params: { setting: { openai_json_mode: "auto" } }
+      end
+
+      assert_enqueued_with(job: RefreshBedrockPricesJob, args: [ { only_overdue: true } ]) do
+        patch settings_hosting_url, params: { setting: { openai_model: "gpt-4.1" } }
+      end
     end
   end
 

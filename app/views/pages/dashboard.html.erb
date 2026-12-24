@@ -1,4 +1,8 @@
 <% content_for :page_header do %>
+  <% if @bedrock_price_alert %>
+    <%= render "pages/dashboard/bedrock_price_alert", alert: @bedrock_price_alert %>
+  <% end %>
+
   <div class="space-y-1 mb-6 flex gap-4 justify-between items-center lg:items-start">
     <div class="space-y-1">
       <h1 class="text-xl lg:text-3xl font-medium text-primary">

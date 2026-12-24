@@ -16,7 +16,21 @@ class UsageCostReport
     "Unpriced AI requests", "Plaid items", "Plaid cost (USD)", "Total (USD)"
   ].freeze
 
+  # A missing price must never read as a free request.
+  module Unpriced
+    def ai_unpriced?
+      ai_requests.positive? && ai_unpriced_requests == ai_requests
+    end
+
+    # No cost is known at all. With some Plaid cost, the total is that known part.
+    def total_unpriced?
+      ai_unpriced? && plaid_cost.zero?
+    end
+  end
+
   Totals = Data.define(:ai_cost, :ai_requests, :ai_unpriced_requests, :plaid_items, :plaid_cost) do
+    include Unpriced
+
     def self.sum(items)
       new(
         ai_cost: items.sum(ZERO, &:ai_cost),
@@ -33,6 +47,8 @@ class UsageCostReport
   end
 
   Line = Data.define(:family, :user, :ai_cost, :ai_requests, :ai_unpriced_requests, :plaid_items, :plaid_cost) do
+    include Unpriced
+
     def total
       ai_cost + plaid_cost
     end
@@ -48,7 +64,9 @@ class UsageCostReport
     end
   end
 
-  OperationLine = Data.define(:operation, :ai_cost, :ai_requests, :ai_unpriced_requests)
+  OperationLine = Data.define(:operation, :ai_cost, :ai_requests, :ai_unpriced_requests) do
+    include Unpriced
+  end
 
   PlaidRow = Data.define(:usage, :cost) do
     delegate :institution_name, :billed_products, :transactions_refresh_count, :plaid_region, to: :usage
@@ -137,12 +155,12 @@ class UsageCostReport
           csv_text(line.family.name),
           line.unassigned? ? "Unassigned" : csv_text(line.user.display_name),
           csv_text(line.user&.email),
-          decimal(line.ai_cost),
+          (decimal(line.ai_cost) unless line.ai_unpriced?),
           line.ai_requests,
           line.ai_unpriced_requests,
           line.plaid_items,
           decimal(line.plaid_cost),
-          decimal(line.total)
+          (decimal(line.total) unless line.total_unpriced?)
         ]
       end
     end

@@ -89,6 +89,13 @@ Sidekiq.configure_server do |config|
     Rails.logger.error("[MarketDataScheduler] Failed to initialize: #{e.message}")
     MarketDataScheduler.capture_sync_failure(e, source: "Sidekiq startup")
   end
+
+  # The first pull after an upgrade, or one missed while no worker ran, doesn't wait a day.
+  config.on(:startup) do
+    RefreshBedrockPricesJob.perform_later(only_overdue: true)
+  rescue => e
+    Rails.logger.error("[RefreshBedrockPricesJob] Failed to enqueue an overdue pull: #{e.message}")
+  end
 end
 
 Sidekiq.configure_client do |config|

@@ -328,6 +328,11 @@ class Settings::HostingsController < ApplicationController
     update_categorization_provider
     update_categorization_tuning
 
+    # A switch to a Bedrock model needs its price before the next daily pull.
+    if %w[llm_provider openai_access_token openai_model].any? { |key| hosting_params.key?(key) }
+      RefreshBedrockPricesJob.perform_later(only_overdue: true)
+    end
+
     if reselect_external_agent
       redirect_to settings_hosting_path, alert: t("settings.hostings.assistant_settings.external_agent_reselect")
     else

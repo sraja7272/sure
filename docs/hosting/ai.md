@@ -1286,6 +1286,16 @@ Claude cache-read rate. OpenAI and Gemini cache discounts and
 cache-write/storage charges are not currently modeled.
 Custom endpoints may charge different rates.
 
+**Amazon Bedrock** reports tokens but no cost, so Sure prices Bedrock models from
+AWS's [public price list](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html),
+which needs no AWS key. A job reads it every day at 4:00 AM US Central, or as soon as
+a worker starts or Bedrock is set up in Settings if that pull was missed, and saves one standard on-demand price per model. The region is
+`BedrockModelPrice::REGION` (`us-east-1`). Each update also prices earlier requests that have tokens
+but no cost; costs already saved never change. If a day's update fails, the last saved
+prices stay in use and super admins see an alert on the Home page. They also see one when
+AWS doesn't list the model in use. Claude models on Bedrock, and models AWS has never listed, stay
+unpriced. Cached input is priced at the full input rate.
+
 For comparison, GPT-4.1 is $2 input / $8 output, GPT-5 is $1.25 / $10,
 and GPT-4o mini is $0.15 / $0.60.
 
@@ -1378,7 +1388,8 @@ Months are UTC calendar months, whatever the family's or viewer's time zone.
 
 All figures are estimates in USD, using the pricing table above and the Plaid
 rates you entered. Requests to models with no pricing entry are counted as
-unpriced, not as free. Failed requests are left out. Tracking starts from the
+unpriced, not as free; when all of a person's requests are unpriced, their AI cost
+reads "Unpriced" and is empty in the CSV. Failed requests are left out. Tracking starts from the
 upgrade that added this report: AI usage recorded earlier shows as Unassigned,
 and the Plaid ledger starts with the connections that existed at that point.
 Deleting a family deletes its usage rows, so a month in which a family was

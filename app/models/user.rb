@@ -801,6 +801,21 @@ class User < ApplicationRecord
     end
   end
 
+  # Only super admins can act on Bedrock's prices, and each closes the alert for themselves.
+  def bedrock_price_alert
+    return unless super_admin?
+
+    alert = BedrockModelPrice.alert
+    alert unless alert.nil? || preferences&.dig("dismissed_bedrock_price_alerts", alert.kind.to_s) == alert.key
+  end
+
+  # Kept per kind, so closing a missed pull's alert doesn't reopen one about an unlisted model.
+  def dismiss_bedrock_price_alert!(kind:, key:)
+    with_locked_preferences do |prefs|
+      prefs["dismissed_bedrock_price_alerts"] = (prefs["dismissed_bedrock_price_alerts"] || {}).merge(kind => key)
+    end
+  end
+
   # Locked read-modify-write of the preferences JSONB: yields a copy of the
   # current preferences (re-read under a row lock) to change in place, then
   # saves it, so concurrent updates of other keys are not lost. Attributes set
