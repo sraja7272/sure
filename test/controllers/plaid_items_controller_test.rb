@@ -160,7 +160,7 @@ class PlaidItemsControllerTest < ActionDispatch::IntegrationTest
 
   test "sync" do
     plaid_item = plaid_items(:one)
-    PlaidItem.any_instance.expects(:sync_later_with_provider_refresh).once
+    PlaidItem.any_instance.expects(:sync_later_with_follow_up).once
 
     post sync_plaid_item_url(plaid_item)
 
@@ -283,7 +283,7 @@ class PlaidItemsControllerTest < ActionDispatch::IntegrationTest
   test "a member may not sync a connection owned by someone else" do
     plaid_items(:one).update!(owner: users(:family_admin))
     sign_in users(:family_member)
-    PlaidItem.any_instance.expects(:sync_later_with_provider_refresh).never
+    PlaidItem.any_instance.expects(:sync_later_with_follow_up).never
 
     post sync_plaid_item_url(plaid_items(:one))
 
@@ -293,7 +293,7 @@ class PlaidItemsControllerTest < ActionDispatch::IntegrationTest
   test "an admin may still manage a connection a member owns" do
     plaid_items(:one).update!(owner: users(:family_member))
     sign_in users(:family_admin)
-    PlaidItem.any_instance.expects(:sync_later_with_provider_refresh).once
+    PlaidItem.any_instance.expects(:sync_later_with_follow_up).once
 
     post sync_plaid_item_url(plaid_items(:one))
 

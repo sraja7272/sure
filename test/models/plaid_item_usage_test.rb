@@ -62,7 +62,7 @@ class PlaidItemUsageTest < ActiveSupport::TestCase
 
   test "record! updates the month's row instead of duplicating it and keeps the refresh count" do
     PlaidItemUsage.record!(@plaid_item, period: "2026-11")
-    PlaidItemUsage.increment_refresh!(@plaid_item, period: "2026-11")
+    PlaidItemUsage.where(plaid_item_id: @plaid_item.id).update_all(transactions_refresh_count: 1)
 
     admin = users(:family_admin)
     @plaid_item.update!(owner: admin, name: "Renamed Bank")
@@ -103,28 +103,6 @@ class PlaidItemUsageTest < ActiveSupport::TestCase
     end
 
     assert PlaidItemUsage.exists?(plaid_item_id: @plaid_item.id, period: "2026-05")
-  end
-
-  test "increment_refresh! creates the month's row with the item's details" do
-    assert_difference "PlaidItemUsage.count", 1 do
-      PlaidItemUsage.increment_refresh!(@plaid_item, period: "2026-11")
-    end
-
-    usage = PlaidItemUsage.find_by!(plaid_item_id: @plaid_item.id, period: "2026-11")
-    assert_equal 1, usage.transactions_refresh_count
-    assert_equal @owner, usage.user
-    assert_equal @plaid_item.family, usage.family
-    assert_equal [ "transactions" ], usage.billed_products
-  end
-
-  test "increment_refresh! increments an existing row" do
-    PlaidItemUsage.record!(@plaid_item, period: "2026-11")
-
-    assert_no_difference "PlaidItemUsage.count" do
-      3.times { PlaidItemUsage.increment_refresh!(@plaid_item, period: "2026-11") }
-    end
-
-    assert_equal 3, PlaidItemUsage.find_by!(plaid_item_id: @plaid_item.id, period: "2026-11").transactions_refresh_count
   end
 
   test "the row outlives the Plaid item" do

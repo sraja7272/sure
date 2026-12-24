@@ -102,3 +102,17 @@ PLAID_ENV: ${PLAID_ENV}
 ---
 
 Once you access your Sure instance from your domain, you should now see the **Link account** option in the Sure UI.
+
+---
+
+# What Plaid Charges For
+
+Plaid bills each connection a monthly fee per product (Transactions, Investments, Liabilities), however often Sure imports from it. Your rates are in the Plaid dashboard.
+
+Sure only imports data Plaid has already collected, which has no per-call fee. It does not call `/transactions/refresh`, the paid add-on that makes Plaid check a bank immediately. Plaid checks each bank on its own schedule, [typically one to four times a day](https://plaid.com/docs/transactions/), so a new transaction can take some hours to appear.
+
+Sure imports when:
+
+- Plaid's webhook announces new data. Your instance must be reachable from the internet.
+- Someone loads a page and Plaid has updated a connection since the last import. Sure asks at most once a minute per family, and not when **auto sync on login** is off.
+- The daily sync or a connection's **Sync frequency** is due, or someone presses **Sync**.

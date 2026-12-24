@@ -80,7 +80,6 @@ class AccountsController < ApplicationController
   end
 
   def sync_all
-    family.request_plaid_transactions_refreshes_later(source: "AccountsController#sync_all")
     family.sync_later
     redirect_to accounts_path, notice: t("accounts.sync_all.syncing")
   end
@@ -207,7 +206,7 @@ class AccountsController < ApplicationController
           next unless item && !item.syncing?
 
           if item.is_a?(PlaidItem)
-            item.sync_later_with_provider_refresh
+            item.sync_later_with_follow_up
           else
             item.sync_later
           end

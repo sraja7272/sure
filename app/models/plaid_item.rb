@@ -33,8 +33,6 @@ class PlaidItem < ApplicationRecord
   scope :ordered, -> { order(created_at: :desc) }
   scope :needs_update, -> { where(status: :requires_update) }
 
-  TRANSACTIONS_REFRESH_COOLDOWN = 5.minutes
-
   # Get accounts from both new and legacy systems
   def accounts
     @accounts ||= plaid_accounts
@@ -74,7 +72,8 @@ class PlaidItem < ApplicationRecord
   end
 
   # Queue a fresh import after an in-flight sync. Plaid Link can finish adding
-  # accounts after the active sync already fetched its account list.
+  # accounts, or Plaid can announce new data, after the active sync already
+  # fetched what it is importing.
   def sync_later_with_follow_up
     active_sync = syncs.visible.ordered.first
     sync_later
@@ -84,32 +83,20 @@ class PlaidItem < ApplicationRecord
     PlaidFollowUpSyncJob.set(wait: PlaidFollowUpSyncJob::RETRY_DELAY).perform_later(self, active_sync_id: active_sync.id)
   end
 
-  def request_transactions_refresh_later
-    return unless supports_product?("transactions")
-    return unless shared_transactions_refresh_cache?
+  # When Plaid last updated this item from the bank, read from an /item/get
+  # response. Nil when Plaid reports no successful update yet.
+  def self.provider_updated_at_from(item_response)
+    status = item_response.status
 
-    refresh_requested = Rails.cache.write(
-      transactions_refresh_cache_key,
-      true,
-      expires_in: TRANSACTIONS_REFRESH_COOLDOWN,
-      unless_exist: true
-    )
-
-    return unless refresh_requested
-
-    enqueued_job = begin
-      PlaidTransactionsRefreshJob.perform_later(self)
-    rescue
-      Rails.cache.delete(transactions_refresh_cache_key)
-      raise
-    end
-
-    Rails.cache.delete(transactions_refresh_cache_key) unless enqueued_job
+    [ status&.transactions, status&.investments ].filter_map { |product| product&.last_successful_update }.max
   end
 
-  def sync_later_with_provider_refresh
-    request_transactions_refresh_later
-    sync_later_with_follow_up
+  # Whether Plaid has updated this item since the data we last imported. Asks
+  # through /item/get, which Plaid doesn't bill for.
+  def provider_updates_available?
+    latest = self.class.provider_updated_at_from(plaid_provider.get_item(access_token))
+
+    latest.present? && (provider_updated_at.nil? || latest > provider_updated_at)
   end
 
   def import_latest_plaid_data
@@ -191,20 +178,6 @@ class PlaidItem < ApplicationRecord
   end
 
   private
-    def transactions_refresh_cache_key
-      "plaid_item:#{id}:transactions_refresh_requested"
-    end
-
-    def shared_transactions_refresh_cache?
-      # Compared by name: referencing MemCacheStore autoloads it, which raises
-      # LoadError without the dalli gem, and SolidCache isn't a dependency.
-      shared_cache = Rails.cache.is_a?(ActiveSupport::Cache::RedisCacheStore) ||
-        Rails.cache.class.name.in?(%w[ActiveSupport::Cache::MemCacheStore SolidCache::Store])
-
-      Rails.logger.warn("Plaid transaction refresh requires a shared Rails cache store") unless shared_cache
-      shared_cache
-    end
-
     # Plaid bills the month an item is removed in, and an item deleted before
     # that month's first sync or usage job would otherwise have no row for it.
     # Not when the family itself is being deleted: its usage rows go with it.

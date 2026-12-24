@@ -1,8 +1,9 @@
 # Monthly ledger of what Plaid bills for each item: one row per item per UTC
 # calendar month (see UsageCostReport.current_month). Plaid charges a
 # subscription per item per billed product for every month the item exists,
-# plus a fee per /transactions/refresh call. Rows keep plaid_item_id without a
-# foreign key so they survive the item's deletion.
+# plus a fee per /transactions/refresh call. Sure no longer makes that call;
+# the count and its rate remain to price the months when it did. Rows keep
+# plaid_item_id without a foreign key so they survive the item's deletion.
 class PlaidItemUsage < ApplicationRecord
   # The monthly rates each billed product costs. Investments is billed as two
   # products, holdings and investment transactions, and every sync of an item
@@ -52,14 +53,6 @@ class PlaidItemUsage < ApplicationRecord
           ),
           updated_at = CURRENT_TIMESTAMP
         SQL
-      )
-    end
-
-    def increment_refresh!(plaid_item, period: current_period)
-      upsert(
-        row_for(plaid_item, period).merge(transactions_refresh_count: 1),
-        unique_by: %i[plaid_item_id period],
-        on_duplicate: Arel.sql("transactions_refresh_count = plaid_item_usages.transactions_refresh_count + 1, updated_at = CURRENT_TIMESTAMP")
       )
     end
 

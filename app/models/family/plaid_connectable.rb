@@ -1,8 +1,20 @@
 module Family::PlaidConnectable
   extend ActiveSupport::Concern
 
+  # Keeps page loads well inside Plaid's per-item limits on /item/get.
+  PLAID_UPDATES_CHECK_INTERVAL = 1.minute
+
   included do
     has_many :plaid_items, dependent: :destroy
+  end
+
+  # Imports whatever Plaid has updated since our last import, at most one check
+  # per interval however many members are loading pages.
+  def check_plaid_for_updates_later
+    return unless plaid_items.syncable.good.exists?
+    return unless Rails.cache.write("family:#{id}:plaid_updates_check", true, expires_in: PLAID_UPDATES_CHECK_INTERVAL, unless_exist: true)
+
+    PlaidUpdatesCheckJob.perform_later(self)
   end
 
   def can_connect_plaid_us?

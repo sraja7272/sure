@@ -212,6 +212,37 @@ class PlaidItem::ImporterTest < ActiveSupport::TestCase
     assert_equal [ "transactions" ], usage.billed_products
   end
 
+  test "saves when Plaid last updated the item after a successful import" do
+    import_with_status(transactions: Time.utc(2026, 12, 1, 8), investments: Time.utc(2026, 12, 1, 9))
+
+    assert_equal Time.utc(2026, 12, 1, 9), @plaid_item.reload.provider_updated_at
+  end
+
+  test "keeps the saved update time when Plaid reports none" do
+    @plaid_item.update!(provider_updated_at: Time.utc(2026, 11, 30))
+
+    import_with_status(transactions: nil, investments: nil)
+
+    assert_equal Time.utc(2026, 11, 30), @plaid_item.reload.provider_updated_at
+  end
+
+  test "keeps the saved update time when the import fails" do
+    @plaid_item.update!(provider_updated_at: Time.utc(2026, 11, 30))
+
+    %w[INTERNAL_SERVER_ERROR ITEM_LOGIN_REQUIRED].each do |error_code|
+      error = Plaid::ApiError.new(code: 400, response_body: { "error_code" => error_code }.to_json)
+      PlaidItem::AccountsSnapshot.any_instance.stubs(:accounts).raises(error)
+
+      begin
+        import_with_status(transactions: Time.utc(2026, 12, 1), investments: nil, stub_accounts: false)
+      rescue Plaid::ApiError
+        # Only a login error is handled by the importer.
+      end
+
+      assert_equal Time.utc(2026, 11, 30), @plaid_item.reload.provider_updated_at
+    end
+  end
+
   test "clears requires update status after a successful import" do
     @plaid_item.update!(status: :requires_update)
     @importer.stubs(:fetch_and_import_item_data)
@@ -237,6 +268,20 @@ class PlaidItem::ImporterTest < ActiveSupport::TestCase
   end
 
   private
+    def import_with_status(transactions:, investments:, stub_accounts: true)
+      item_data = OpenStruct.new(available_products: [], billed_products: [ "transactions" ], institution_id: "ins_1")
+      status = OpenStruct.new(
+        transactions: OpenStruct.new(last_successful_update: transactions),
+        investments: OpenStruct.new(last_successful_update: investments)
+      )
+      @mock_provider.stubs(:get_item).returns(OpenStruct.new(item: item_data, status: status))
+      @mock_provider.stubs(:get_institution).returns(OpenStruct.new(institution: OpenStruct.new(institution_id: "ins_1")))
+      PlaidItem::AccountsSnapshot.any_instance.stubs(:accounts).returns([]) if stub_accounts
+      PlaidItem::AccountsSnapshot.any_instance.stubs(:transactions_cursor).returns("cursor")
+
+      @importer.import
+    end
+
     def raw_plaid_account(account_id:, persistent_account_id:)
       Plaid::AccountBase.new(
         account_id: account_id,
