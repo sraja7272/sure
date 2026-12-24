@@ -6,6 +6,8 @@ class BrexItemsControllerTest < ActionDispatch::IntegrationTest
   setup do
     sign_in users(:family_admin)
     SyncJob.stubs(:perform_later)
+    # Page views write to the cache too, which the tests below mock.
+    Family.any_instance.stubs(:check_plaid_for_updates_later)
 
     @family = families(:dylan_family)
     clear_brex_cache_entries

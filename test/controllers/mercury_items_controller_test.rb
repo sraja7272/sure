@@ -7,6 +7,8 @@ class MercuryItemsControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:family_admin)
     Rails.cache.clear
     SyncJob.stubs(:perform_later)
+    # Page views write to the cache too, which the tests below mock.
+    Family.any_instance.stubs(:check_plaid_for_updates_later)
 
     @family = families(:dylan_family)
     @existing_item = mercury_items(:one)
