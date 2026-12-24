@@ -76,9 +76,10 @@ class PlaidItem < ApplicationRecord
   # fetched what it is importing.
   def sync_later_with_follow_up
     active_sync = syncs.visible.ordered.first
-    sync_later
 
-    return unless active_sync&.reload&.in_progress?
+    # Nothing to follow when this started a sync of its own, or joined one that
+    # has yet to fetch. One that finished meanwhile still needs following.
+    return if sync_later != active_sync || active_sync.reload.pending?
 
     PlaidFollowUpSyncJob.set(wait: PlaidFollowUpSyncJob::RETRY_DELAY).perform_later(self, active_sync_id: active_sync.id)
   end

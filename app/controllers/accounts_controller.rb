@@ -205,11 +205,7 @@ class AccountsController < ApplicationController
           item = account_provider.adapter&.item
           next unless item && !item.syncing?
 
-          if item.is_a?(PlaidItem)
-            item.sync_later_with_follow_up
-          else
-            item.sync_later
-          end
+          item.sync_later
         end
       else
         # Manual accounts just need balance materialization

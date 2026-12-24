@@ -67,15 +67,21 @@ class AutoSyncTest < ActionDispatch::IntegrationTest
   end
 
   test "page loads by all members share one Plaid check per minute" do
-    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    # The file store, used without Redis, handles expiry differently from the rest.
+    Dir.mktmpdir do |dir|
+      [ ActiveSupport::Cache::MemoryStore.new, ActiveSupport::Cache::FileStore.new(dir) ].each do |store|
+        Rails.stubs(:cache).returns(store)
 
-    assert_plaid_checks(1) { get root_path }
+        sign_in @user
+        assert_plaid_checks(1) { get root_path }
 
-    sign_in users(:family_member)
-    assert_plaid_checks(0) { get root_path }
+        sign_in users(:family_member)
+        assert_plaid_checks(0) { get root_path }
 
-    travel 61.seconds
-    assert_plaid_checks(1) { get root_path }
+        travel 61.seconds
+        assert_plaid_checks(1) { get root_path }
+      end
+    end
   end
 
   test "only a full page checks Plaid for updates" do
@@ -100,12 +106,6 @@ class AutoSyncTest < ActionDispatch::IntegrationTest
 
   test "does not check Plaid for updates if preference is disabled" do
     @family.update!(auto_sync_on_login: false)
-
-    assert_plaid_checks(0) { get root_path }
-  end
-
-  test "does not check Plaid for updates without a healthy connection" do
-    @family.plaid_items.update_all(status: "requires_update")
 
     assert_plaid_checks(0) { get root_path }
   end

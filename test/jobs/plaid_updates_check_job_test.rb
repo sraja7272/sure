@@ -66,13 +66,34 @@ class PlaidUpdatesCheckJobTest < ActiveJob::TestCase
   end
 
   test "waits before retrying an item whose last sync failed" do
-    failed_sync = @plaid_item.syncs.create!(status: "failed")
+    failed_sync = @plaid_item.syncs.create!(status: "failed", created_at: 3.hours.ago, failed_at: 5.minutes.ago)
     plaid_updated(@plaid_item, transactions: IMPORTED_AT + 1.hour)
 
     assert_not_synced(@plaid_item) { check }
 
-    failed_sync.update!(created_at: 2.hours.ago)
+    failed_sync.update!(failed_at: 2.hours.ago)
     assert_synced(@plaid_item) { check }
+  end
+
+  test "waits before repeating a check that failed" do
+    Rails.stubs(:cache).returns(ActiveSupport::Cache::MemoryStore.new)
+    @provider.stubs(:get_item).raises(Plaid::ApiError.new(code: 500))
+
+    assert_difference -> { DebugLogEntry.count }, 1 do
+      2.times { check }
+    end
+
+    travel 61.minutes
+    plaid_updated(@plaid_item, transactions: IMPORTED_AT + 1.hour)
+    assert_synced(@plaid_item) { check }
+  end
+
+  test "skips items whose Plaid credentials were removed" do
+    Provider::Registry.stubs(:plaid_provider_for_region).returns(nil)
+
+    assert_no_difference -> { DebugLogEntry.count } do
+      assert_not_synced(@plaid_item) { check }
+    end
   end
 
   test "imports only the items with newer data, in this family alone" do

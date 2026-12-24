@@ -113,6 +113,25 @@ class PlaidItemTest < ActiveSupport::TestCase
     end
   end
 
+  test "sync_later_with_follow_up follows a sync that finishes while being joined" do
+    active_sync = @plaid_item.syncs.create!
+    active_sync.start!
+    @plaid_item.stubs(:sync_later).with { active_sync.update!(status: "completed") }.returns(active_sync)
+
+    assert_enqueued_with job: PlaidFollowUpSyncJob do
+      @plaid_item.sync_later_with_follow_up
+    end
+  end
+
+  test "sync_later_with_follow_up queues nothing more when the sync has yet to fetch" do
+    assert_no_enqueued_jobs only: PlaidFollowUpSyncJob do
+      @plaid_item.sync_later_with_follow_up
+      @plaid_item.sync_later_with_follow_up
+    end
+
+    assert_equal 1, @plaid_item.syncs.count
+  end
+
   test "get_update_link_token re-raises other Plaid errors so the controller can surface them" do
     # Issue #1792: silently swallowing all Plaid errors here is what made the
     # "modal closes with nothing happening" experience so opaque.
