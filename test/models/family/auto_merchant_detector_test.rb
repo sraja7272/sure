@@ -11,6 +11,25 @@ class Family::AutoMerchantDetectorTest < ActiveSupport::TestCase
     Setting.stubs(:brand_fetch_logo_size).returns(40)
   end
 
+  test "each batch is charged to the owner of its transactions' account" do
+    accounts = [ users(:family_member), users(:family_admin) ].to_h do |owner|
+      [ owner.id, @family.accounts.create!(name: owner.first_name, balance: 0, currency: "USD", accountable: Depository.new, owner:) ]
+    end
+    expected = accounts.map { |owner_id, account| [ owner_id, [ create_transaction(account:, name: "Shop").transaction.id ] ] }
+    charged = []
+    stub_ai(:detect_merchants) do |request|
+      ids = request.schema.dig(:properties, :merchants, :items, :properties, :transaction_id, :enum)
+      charged << [ Ai::CallContext.charged_user_id, ids ]
+      { merchants: ids.map { { transaction_id: _1, business_name: "Shop", business_url: "shop.example" } } }
+    end
+
+    perform_enqueued_jobs do
+      @family.auto_detect_transaction_merchants_later(@family.transactions.where(id: expected.flat_map(&:last)))
+    end
+
+    assert_equal expected.sort, charged.sort
+  end
+
   test "auto detects transaction merchants" do
     txn1 = create_transaction(account: @account, name: "McDonalds").transaction
     txn2 = create_transaction(account: @account, name: "Chipotle").transaction

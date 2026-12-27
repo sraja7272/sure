@@ -441,7 +441,9 @@ class Family < ApplicationRecord
   # (Ai::Generation#charge_items_to): interleaved owners would make every batch small.
   def ids_by_account_owner(transactions)
     ids = transactions.pluck(:id)
-    owners = self.transactions.where(id: ids).joins(entry: :account).pluck("transactions.id", "accounts.owner_id").to_h
+    owners = ids.each_slice(Ai::GenerationRun::INSERT_SLICE).flat_map do |slice|
+      self.transactions.where(id: slice).joins(entry: :account).pluck("transactions.id", "accounts.owner_id")
+    end.to_h
     ids.group_by { |id| owners[id] }.values.flatten
   end
 
