@@ -6,8 +6,8 @@ require "csv"
 # month), Plaid figures from the plaid_item_usages ledger priced at the
 # configured rates. Rows without a user become one "unassigned" line per family.
 #
-# Failed AI calls (an error recorded, no cost) are left out entirely: they
-# cost nothing, and counting them as unpriced would suggest a missing price.
+# Failed and cancelled AI requests without a cost are left out entirely:
+# counting them as unpriced would suggest a missing price.
 class UsageCostReport
   ZERO = BigDecimal("0")
 
@@ -160,7 +160,7 @@ class UsageCostReport
     def ai_scope
       scope = LlmUsage
         .where(created_at: month_range)
-        .where("llm_usages.estimated_cost IS NOT NULL OR NULLIF(llm_usages.metadata ->> 'error', '') IS NULL")
+        .where("llm_usages.estimated_cost > 0 OR (llm_usages.status = 'succeeded' AND NULLIF(llm_usages.metadata ->> 'error', '') IS NULL)")
       scope = scope.where(family_id: family.id) if family
       scope = scope.where(user_id: user.id) if user
       scope

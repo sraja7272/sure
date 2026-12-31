@@ -111,6 +111,34 @@ class Security::ResolverTest < ActiveSupport::TestCase
     assert_equal "eodhd", resolved.price_provider
   end
 
+  test "an automatic lookup keeps a stored security's price provider, and a user's pick replaces it" do
+    stored = Security.create!(ticker: "BRK-B", exchange_operating_mic: "XNYS", country_code: "US", price_provider: "yahoo_finance", first_provider_price_on: Date.new(2020, 1, 2))
+    match = Security.new(ticker: "BRK-B", exchange_operating_mic: "XNYS", country_code: "US", price_provider: "twelve_data")
+    Security.stubs(:search_provider).returns([ match ])
+
+    # Also while the stored one is turned off.
+    [ %w[yahoo_finance twelve_data], %w[twelve_data] ].each do |enabled|
+      Setting.stubs(:enabled_securities_providers).returns(enabled)
+
+      assert_equal stored, Security::Resolver.new("BRK.B").resolve
+      assert_equal [ "yahoo_finance", Date.new(2020, 1, 2) ], stored.reload.values_at(:price_provider, :first_provider_price_on)
+    end
+
+    Security::Resolver.new("BRK.B", price_provider: "twelve_data").resolve
+    assert_equal "twelve_data", stored.reload.price_provider
+  end
+
+  test "an automatic lookup gives a security without a price provider the match's" do
+    stored = Security.create!(ticker: "BRK-B", exchange_operating_mic: "XNYS", country_code: "US")
+    matches = %w[BRK-B NEWCO].map { |ticker| Security.new(ticker: ticker, exchange_operating_mic: "XNYS", country_code: "US", price_provider: "twelve_data") }
+
+    [ "BRK.B", "NEW.CO" ].zip(matches) do |symbol, match|
+      Security.stubs(:search_provider).returns([ match ])
+      assert_equal "twelve_data", Security::Resolver.new(symbol).resolve.price_provider
+    end
+    assert_equal "twelve_data", stored.reload.price_provider
+  end
+
   test "rejects unknown price_provider" do
     db_security = Security.create!(ticker: "AAPL2", exchange_operating_mic: "XNAS", country_code: "US")
 
@@ -159,6 +187,26 @@ class Security::ResolverTest < ActiveSupport::TestCase
     assert_equal "BTCUSD",         resolved.ticker
     assert_equal "BNCX",           resolved.exchange_operating_mic
     assert_equal "binance_public", resolved.price_provider
+  end
+
+  # A result with no country (crypto, or a provider that leaves it out) says
+  # nothing about where the row is listed, so the row keeps its own.
+  test "a provider match with no country keeps the row's trusted country" do
+    existing = Security.create!(ticker: "NOCTRY", exchange_operating_mic: "XNAS", country_code: "US")
+    assert_equal "north_america", existing.region
+    match = Security.new(ticker: "NOCTRY", exchange_operating_mic: "XNAS", country_code: nil)
+
+    Security.expects(:search_provider)
+            .with("NOCTRY", exchange_operating_mic: "XNAS", country_code: "GB", technical_failure: anything)
+            .returns([ match ])
+
+    resolved = Security::Resolver.new("NOCTRY", exchange_operating_mic: "XNAS", country_code: "GB").resolve
+
+    assert_equal existing, resolved
+    resolved.reload
+    assert_equal "US", resolved.country_code
+    assert_nil resolved.country_source
+    assert_equal "north_america", resolved.region
   end
 
   test "resolved provider match copies name but not logo_url from the search result" do
@@ -521,7 +569,10 @@ class Security::ResolverTest < ActiveSupport::TestCase
       end
     end
 
-    assert_nil resolved.reload.price_provider
+    resolved.reload
+    assert_nil resolved.price_provider
+    assert_not resolved.offline?, "the resolver must have saved Yahoo's match, not an offline placeholder"
+    assert_equal "Fallback Co", resolved.name
 
     with_env_overrides("TWELVE_DATA_API_KEY" => "test-key") do
       assert_instance_of Provider::TwelveData, resolved.price_data_provider
