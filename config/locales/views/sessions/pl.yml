@@ -15,7 +15,6 @@ pl:
         ponownie.
       sso_provider_unavailable: Dostawca SSO jest obecnie niedostępny. Spróbuj ponownie
         później lub skontaktuj się z administratorem.
-        tutaj</a>, jeśli nie nastąpi automatycznie.
     new:
       demo_banner_message: To jest środowisko demonstracyjne. Dane logowania zostały
         wstępnie uzupełnione dla wygody. Nie wprowadzaj prawdziwych ani wrażliwych

@@ -14,7 +14,6 @@ fr:
       sso_invalid_response: Réponse invalide reçue du fournisseur SSO. Veuillez réessayer.
       sso_provider_unavailable: Le fournisseur SSO est actuellement indisponible.
         Veuillez réessayer plus tard ou contacter un administrateur.
-        ici</a> si vous n'êtes pas redirigé.
     new:
       demo_banner_message: Ceci est un environnement de démonstration. Les identifiants
         de connexion ont été pré-remplis par commodité. Veuillez ne pas saisir d'informations
