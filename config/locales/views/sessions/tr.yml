@@ -16,7 +16,6 @@ tr:
         tekrar deneyin.
       sso_provider_unavailable: SSO sağlayıcısı şu anda kullanılamıyor. Lütfen daha
         sonra tekrar deneyin veya bir yöneticiyle iletişime geçin.
-        tıklayın</a>.
     new:
       demo_banner_message: Bu bir demo ortamıdır. Kolaylığınız için giriş bilgileri
         önceden doldurulmuştur. Lütfen gerçek veya hassas bilgi girmeyin.
